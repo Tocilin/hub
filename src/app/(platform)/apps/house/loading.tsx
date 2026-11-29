@@ -2,13 +2,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export default function HouseLoading() {
   return (
-    <div
-      className="mx-auto flex w-full max-w-sm flex-col items-center gap-6"
-      aria-busy="true"
-      aria-label="Loading"
-    >
+    <div className="flex flex-1 flex-col items-center gap-4" aria-busy="true" aria-label="Loading">
       <Skeleton className="h-12 w-48" />
-      <Skeleton className="aspect-square w-full max-w-80 rounded-xl" />
+      <Skeleton className="min-h-0 w-full max-w-sm flex-1 rounded-xl" />
     </div>
   );
 }

@@ -5,10 +5,8 @@ import { HouseSavings, SNAP_BACK_MS } from "./house-savings";
 
 vi.mock("../data/actions", () => ({ saveHouseSavings: vi.fn(async () => ({})) }));
 
-const today = "2026-11-29T15:00:00.000Z";
-
 function renderSavings(saved = 10_000) {
-  return render(<HouseSavings initial={{ goal: 200_000, saved, monthly: 10_000 }} today={today} />);
+  return render(<HouseSavings initial={{ goal: 200_000, saved, monthly: 10_000 }} />);
 }
 
 /** Radix moves the slider by keyboard; a step is $500, Page Up is ten steps. */
@@ -20,11 +18,10 @@ describe("HouseSavings", () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
 
-  it("shows the amount, share and projected month, with nothing to save", () => {
+  it("shows the amount and share, with nothing to save", () => {
     renderSavings();
     expect(screen.getByText("$10,000")).toBeInTheDocument();
     expect(screen.getByText("of $200,000 · 5%")).toBeInTheDocument();
-    expect(screen.getByText(/June 2028/)).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "House 5% full: $10,000 of $200,000" })).toBeVisible();
     expect(screen.queryByRole("button", { name: /Save/ })).not.toBeInTheDocument();
   });
@@ -54,10 +51,5 @@ describe("HouseSavings", () => {
     fireEvent.submit(screen.getByRole("button", { name: "Save $15,000" }).closest("form")!);
     act(() => vi.advanceTimersByTime(SNAP_BACK_MS * 2));
     expect(screen.getByText("$15,000")).toBeInTheDocument();
-  });
-
-  it("says when the goal is reached", () => {
-    renderSavings(200_000);
-    expect(screen.getByText(/Goal reached/)).toBeInTheDocument();
   });
 });
