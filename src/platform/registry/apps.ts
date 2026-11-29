@@ -1,4 +1,4 @@
-import { HeartPulse, House, Shirt, UtensilsCrossed, Wallet } from "lucide-react";
+import { HeartPulse, House, HousePlus, Shirt, UtensilsCrossed, Wallet } from "lucide-react";
 
 import type { HubApp } from "./types";
 
@@ -13,6 +13,14 @@ export const apps: readonly HubApp[] = [
     description: "Accounts, budgets and spending",
     icon: Wallet,
     color: "green",
+    status: "active",
+  },
+  {
+    id: "house",
+    name: "House",
+    description: "Saving for our home",
+    icon: HousePlus,
+    color: "teal",
     status: "active",
   },
   {
