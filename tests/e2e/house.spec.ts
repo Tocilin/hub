@@ -37,6 +37,7 @@ test.describe("House", () => {
     await page.goto("/apps/house");
     await page.getByLabel("Added each month").fill("lots");
     await page.getByRole("button", { name: "Save" }).click();
-    await expect(page.getByRole("alert")).toHaveText("Enter an amount.");
+    // Not getByRole("alert"): Next.js renders its own route announcer with that role.
+    await expect(page.getByText("Enter an amount.")).toBeVisible();
   });
 });
