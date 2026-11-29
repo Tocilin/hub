@@ -3,8 +3,9 @@
 //
 //   pnpm finance:sync --month 2026-11 --income 12829.03 --expenses 22095.70
 //
-// Reads SUPABASE_URL, SUPABASE_SECRET_KEY and HUB_APPROVED_EMAIL from .env.sync.local
-// (gitignored; see src/modules/finance/README.md). Never prints the key.
+// Reads SUPABASE_URL, SUPABASE_SECRET_KEY and HUB_APPROVED_EMAIL from environment
+// variables (the nightly cloud routine) or from .env.sync.local (gitignored, local runs;
+// see src/modules/finance/README.md). Environment variables win. Never prints the key.
 
 import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
@@ -19,7 +20,7 @@ function readEnvFile(path) {
   try {
     text = readFileSync(path, "utf8");
   } catch {
-    fail(`${path} not found; see src/modules/finance/README.md`);
+    return {};
   }
   const env = {};
   for (const line of text.split("\n")) {
@@ -29,9 +30,15 @@ function readEnvFile(path) {
   return env;
 }
 
-const env = readEnvFile(new URL("../.env.sync.local", import.meta.url));
+const fileEnv = readEnvFile(new URL("../.env.sync.local", import.meta.url));
+const env = {};
 for (const name of ["SUPABASE_URL", "SUPABASE_SECRET_KEY", "HUB_APPROVED_EMAIL"]) {
-  if (!env[name]) fail(`${name} is missing in .env.sync.local`);
+  env[name] = process.env[name] || fileEnv[name];
+  if (!env[name]) {
+    fail(
+      `${name} is not set (environment variable or .env.sync.local; see src/modules/finance/README.md)`,
+    );
+  }
 }
 
 const { values } = parseArgs({
