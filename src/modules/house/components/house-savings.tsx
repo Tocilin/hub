@@ -63,11 +63,7 @@ export function HouseSavings({ initial, today }: { initial: HousePlan; today: st
   useEffect(() => cancelSnapBack, []);
 
   return (
-    <form
-      action={formAction}
-      onSubmit={cancelSnapBack}
-      className="mx-auto flex w-full max-w-sm flex-col items-center gap-6"
-    >
+    <div className="mx-auto flex w-full max-w-sm flex-col items-center gap-6">
       <div className="text-center">
         <p className="text-5xl font-semibold tracking-tight tabular-nums">{formatDollars(value)}</p>
         <p className="mt-1 text-sm text-muted-foreground tabular-nums">
@@ -111,10 +107,15 @@ export function HouseSavings({ initial, today }: { initial: HousePlan; today: st
         <Projection plan={plan} today={new Date(today)} />
       </p>
 
-      <input type="hidden" name="saved" value={value} />
-
+      {/* The slider stays outside the form: after an action React resets the form, and
+          Radix resets a slider inside it to its first value. */}
       {/* Space is kept for the button, so the house doesn't jump when it appears. */}
-      <div className="flex min-h-16 w-full flex-col items-center gap-2">
+      <form
+        action={formAction}
+        onSubmit={cancelSnapBack}
+        className="flex min-h-16 w-full flex-col items-center gap-2"
+      >
+        <input type="hidden" name="saved" value={value} />
         {dirty || pending ? (
           <Button type="submit" size="lg" className="h-12 w-full text-base" disabled={pending}>
             {pending ? "Saving…" : `Save ${formatDollars(value)}`}
@@ -130,7 +131,7 @@ export function HouseSavings({ initial, today }: { initial: HousePlan; today: st
         <p role="status" className="sr-only">
           {state.savedAt && !dirty && !pending ? "Saved" : ""}
         </p>
-      </div>
-    </form>
+      </form>
+    </div>
   );
 }
