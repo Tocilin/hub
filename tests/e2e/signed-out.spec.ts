@@ -1,8 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-import { E2E_UNAPPROVED_EMAIL } from "./support/constants";
+import { E2E_EMAIL, E2E_PASSWORD, E2E_UNAPPROVED_EMAIL } from "./support/constants";
 import { expectAccessible } from "./support/fixtures";
-import { countNewEmailsTo, snapshotInbox } from "./support/supabase";
 
 test.use({ storageState: { cookies: [], origins: [] } });
 
@@ -26,32 +25,37 @@ test.describe("signed out", () => {
     await expectAccessible(page);
   });
 
-  test("an unapproved email looks the same but is never sent a code", async ({ page }) => {
-    const seen = await snapshotInbox(E2E_UNAPPROVED_EMAIL);
+  const invalid = "Incorrect email or password.";
+
+  test("a wrong password is refused", async ({ page }) => {
     await page.goto("/login");
-    await page.getByLabel("Email").fill(E2E_UNAPPROVED_EMAIL);
-    await page.getByRole("button", { name: "Send code" }).click();
-
-    await expect(page.getByText(`If ${E2E_UNAPPROVED_EMAIL} can use HUB`)).toBeVisible();
-    await page.getByLabel("Sign-in code").fill("123456");
+    await page.getByLabel("Email").fill(E2E_EMAIL);
+    await page.getByLabel("Password").fill("not-the-password");
     await page.getByRole("button", { name: "Sign in" }).click();
-    await expect(
-      page.getByRole("alert").filter({ hasText: "That code is incorrect or has expired." }),
-    ).toBeVisible();
-
-    // Give a (wrongly) sent email time to arrive before asserting there is none.
-    await page.waitForTimeout(1_500);
-    expect(await countNewEmailsTo(E2E_UNAPPROVED_EMAIL, seen)).toBe(0);
+    await expect(page.getByRole("alert").filter({ hasText: invalid })).toBeVisible();
+    await expect(page).toHaveURL("/login");
+    await expect(page.getByLabel("Email")).toHaveValue(E2E_EMAIL);
+    await expectAccessible(page);
   });
 
-  test("validates the email before sending anything", async ({ page }) => {
+  test("an unapproved account is refused even with its correct password", async ({ page }) => {
+    await page.goto("/login");
+    await page.getByLabel("Email").fill(E2E_UNAPPROVED_EMAIL);
+    await page.getByLabel("Password").fill(E2E_PASSWORD);
+    await page.getByRole("button", { name: "Sign in" }).click();
+    // Same message as a wrong password, so the form never reveals which email is allowed.
+    await expect(page.getByRole("alert").filter({ hasText: invalid })).toBeVisible();
+    await page.goto("/settings");
+    await expect(page).toHaveURL("/login");
+  });
+
+  test("asks for both fields", async ({ page }) => {
     await page.goto("/login");
     await page.getByLabel("Email").fill("not-an-email");
-    await page.getByRole("button", { name: "Send code" }).click();
+    await page.getByRole("button", { name: "Sign in" }).click();
     await expect(
-      page.getByRole("alert").filter({ hasText: "Enter a valid email address." }),
+      page.getByRole("alert").filter({ hasText: "Enter your email and password." }),
     ).toBeVisible();
     await expect(page.getByLabel("Email")).toHaveValue("not-an-email");
-    await expectAccessible(page);
   });
 });

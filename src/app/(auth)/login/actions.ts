@@ -6,61 +6,42 @@ import { isApprovedEmail } from "@/platform/auth/access";
 import { getServerEnv } from "@/platform/env.server";
 import { createSupabaseServerClient } from "@/platform/supabase/server";
 
-import { codeSchema, emailSchema, type LoginState } from "./schema";
+import { credentialsSchema, type LoginState } from "./schema";
 
-const INVALID_CODE = "That code is incorrect or has expired.";
+// One message for every failed sign-in, so the form never reveals which email is allowed.
+const INVALID_CREDENTIALS = "Incorrect email or password.";
 
-/** One action for both steps, chosen by the submit button's `intent`. */
 export async function login(_previous: LoginState, formData: FormData): Promise<LoginState> {
-  const intent = formData.get("intent");
-  if (intent === "restart") return { step: "email" };
-
   const rawEmail = formData.get("email");
-  const email = emailSchema.safeParse(rawEmail);
-  if (!email.success) {
-    return {
-      step: "email",
-      email: typeof rawEmail === "string" ? rawEmail : undefined,
-      error: "Enter a valid email address.",
-    };
+  const email = typeof rawEmail === "string" ? rawEmail : undefined;
+
+  const credentials = credentialsSchema.safeParse({
+    email: rawEmail,
+    password: formData.get("password"),
+  });
+  if (!credentials.success) {
+    return { email, error: "Enter your email and password." };
   }
 
-  const approved = isApprovedEmail(email.data, getServerEnv().HUB_APPROVED_EMAIL);
-
-  if (intent === "request") {
-    // Only the approved address ever gets an email. Everyone sees the same next step,
-    // so the form never reveals which address is allowed.
-    if (approved) {
-      const supabase = await createSupabaseServerClient();
-      const { error } = await supabase.auth.signInWithOtp({
-        email: email.data,
-        options: { shouldCreateUser: false },
-      });
-      if (error) {
-        console.error("Sign-in code request failed", { code: error.code, status: error.status });
-        return {
-          step: "email",
-          email: email.data,
-          error: "Couldn't send a code right now. Try again in a minute.",
-        };
-      }
-    }
-    return { step: "code", email: email.data };
+  // Only the approved identity is ever checked against Supabase.
+  if (!isApprovedEmail(credentials.data.email, getServerEnv().HUB_APPROVED_EMAIL)) {
+    return { email, error: INVALID_CREDENTIALS };
   }
-
-  const code = codeSchema.safeParse(formData.get("code"));
-  if (!code.success) {
-    return { step: "code", email: email.data, error: "Enter the 6-digit code from the email." };
-  }
-  if (!approved) return { step: "code", email: email.data, error: INVALID_CODE };
 
   const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.auth.verifyOtp({
-    email: email.data,
-    token: code.data,
-    type: "email",
-  });
-  if (error) return { step: "code", email: email.data, error: INVALID_CODE };
+  const { error } = await supabase.auth.signInWithPassword(credentials.data);
+  if (error) {
+    if (error.code !== "invalid_credentials") {
+      console.error("Sign-in failed", { code: error.code, status: error.status });
+    }
+    return {
+      email,
+      error:
+        error.status === 429
+          ? "Too many attempts. Wait a few minutes and try again."
+          : INVALID_CREDENTIALS,
+    };
+  }
 
   redirect("/");
 }

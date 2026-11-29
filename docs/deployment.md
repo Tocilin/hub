@@ -15,13 +15,10 @@ supabase db push ──► Supabase production database
 1. Create a project at [supabase.com](https://supabase.com). Choose the region closest to you and save the database password in your password manager.
 2. **Auth settings** (dashboard → Authentication):
    - Turn **off** "Allow new users to sign up".
-   - Keep the **Email** provider **enabled**: sign-in codes need it. Don't turn on "Confirm email" flows for sign-up; there is no sign-up.
-   - Email OTP: length **6**, expiry **600** seconds, matching [`supabase/config.toml`](../supabase/config.toml).
+   - Keep the **Email** provider **enabled**: email + password sign-in needs it. There is no sign-up, so "Confirm email" doesn't matter.
    - **URL configuration:** set the Site URL to your production URL.
-   - **Email template "Magic Link":** subject `Your HUB sign-in code`, body copied from [`supabase/templates/sign-in-code.html`](../supabase/templates/sign-in-code.html). It must contain `{{ .Token }}`.
-3. **Email delivery.** Supabase's built-in email service is meant for testing: it has a low hourly limit and may only deliver to your project team's addresses. That's fine for one user. For reliable delivery, configure custom SMTP (e.g. Resend or Postmark) under Authentication → SMTP.
-4. **Create your user:** Authentication → Users → Add user → Create new user. Enter the email you'll put in `HUB_APPROVED_EMAIL` and auto-confirm it. No password is needed.
-5. **Apply migrations** from your machine:
+3. **Create your user:** Authentication → Users → Add user → Create new user. Enter the email you'll put in `HUB_APPROVED_EMAIL`, a **long random password** from your password manager (30+ characters; it's your HUB password), and auto-confirm it.
+4. **Apply migrations** from your machine:
 
    ```bash
    pnpm exec supabase login
@@ -92,12 +89,12 @@ The Supabase free plan has daily backups only on paid plans and no point-in-time
 
 ## 5. Production checklist
 
-- [ ] Sign-ups disabled; Email provider enabled; OTP 6 digits, 10 minutes
+- [ ] Sign-ups disabled; Email provider enabled
 - [ ] Your user exists and matches `HUB_APPROVED_EMAIL`
 - [ ] Migrations applied (`supabase migration list` shows local and remote in sync)
 - [ ] Only the three env vars above are set; no secret key in Vercel
 - [ ] Preview deployments disabled or protected
-- [ ] Signed-out visit to `/` redirects to `/login`; an unknown email gets no email
+- [ ] Signed-out visit to `/` redirects to `/login`; a wrong password and an unknown email get the same error
 - [ ] Response headers include `Content-Security-Policy`, `Strict-Transport-Security`, `X-Frame-Options: DENY`
 
 ## 6. Performance & accessibility audits

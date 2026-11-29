@@ -1,17 +1,17 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page } from "@playwright/test";
 
-import { E2E_EMAIL } from "./constants";
-import { snapshotInbox, waitForSignInCode } from "./supabase";
+import { E2E_EMAIL, E2E_PASSWORD } from "./constants";
 
-/** Signs in through the real UI, reading the code from Mailpit. */
-export async function signIn(page: Page, email = E2E_EMAIL): Promise<void> {
-  const seen = await snapshotInbox(email);
+/** Signs in through the real UI. */
+export async function signIn(
+  page: Page,
+  email = E2E_EMAIL,
+  password = E2E_PASSWORD,
+): Promise<void> {
   await page.goto("/login");
   await page.getByLabel("Email").fill(email);
-  await page.getByRole("button", { name: "Send code" }).click();
-  const code = await waitForSignInCode(email, seen);
-  await page.getByLabel("Sign-in code").fill(code);
+  await page.getByLabel("Password").fill(password);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL("/");
 }

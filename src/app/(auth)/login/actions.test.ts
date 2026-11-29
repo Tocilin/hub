@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const auth = { signInWithOtp: vi.fn(), verifyOtp: vi.fn() };
+const auth = { signInWithPassword: vi.fn() };
 const redirect = vi.fn();
 
 vi.mock("server-only", () => ({}));
@@ -14,98 +14,62 @@ vi.mock("@/platform/supabase/server", () => ({
 
 const { login } = await import("./actions");
 
-const form = (fields: Record<string, string>) => {
+const signIn = (email: string, password: string) => {
   const data = new FormData();
-  for (const [key, value] of Object.entries(fields)) data.set(key, value);
-  return data;
+  data.set("email", email);
+  data.set("password", password);
+  return login({}, data);
 };
 
 beforeEach(() => {
   vi.clearAllMocks();
-  auth.signInWithOtp.mockResolvedValue({ error: null });
-  auth.verifyOtp.mockResolvedValue({ error: null });
+  auth.signInWithPassword.mockResolvedValue({ error: null });
 });
 
-describe("login: request a code", () => {
-  it("rejects an invalid email", async () => {
-    const state = await login({ step: "email" }, form({ intent: "request", email: "nope" }));
-    expect(state).toEqual({ step: "email", email: "nope", error: "Enter a valid email address." });
-  });
-
-  it("sends a code to the approved email without creating accounts", async () => {
-    const state = await login(
-      { step: "email" },
-      form({ intent: "request", email: " Me@Example.com " }),
-    );
-    expect(auth.signInWithOtp).toHaveBeenCalledWith({
-      email: "me@example.com",
-      options: { shouldCreateUser: false },
-    });
-    expect(state).toEqual({ step: "code", email: "me@example.com" });
-  });
-
-  it("looks identical for other emails but sends nothing", async () => {
-    const state = await login(
-      { step: "email" },
-      form({ intent: "request", email: "other@example.com" }),
-    );
-    expect(auth.signInWithOtp).not.toHaveBeenCalled();
-    expect(state).toEqual({ step: "code", email: "other@example.com" });
-  });
-
-  it("reports a failed send without details", async () => {
-    auth.signInWithOtp.mockResolvedValue({
-      error: { code: "over_email_send_rate_limit", status: 429 },
-    });
-    vi.spyOn(console, "error").mockImplementation(() => {});
-    const state = await login(
-      { step: "email" },
-      form({ intent: "request", email: "me@example.com" }),
-    );
-    expect(state).toEqual({
-      step: "email",
-      email: "me@example.com",
-      error: "Couldn't send a code right now. Try again in a minute.",
-    });
-  });
-});
-
-describe("login: verify the code", () => {
-  const verify = (email: string, code: string) =>
-    login({ step: "code", email }, form({ intent: "verify", email, code }));
-
+describe("login", () => {
   it("signs the approved user in and goes home", async () => {
-    await verify("me@example.com", "123 456");
-    expect(auth.verifyOtp).toHaveBeenCalledWith({
+    await signIn(" Me@Example.com ", "correct horse battery staple");
+    expect(auth.signInWithPassword).toHaveBeenCalledWith({
       email: "me@example.com",
-      token: "123456",
-      type: "email",
+      password: "correct horse battery staple",
     });
     expect(redirect).toHaveBeenCalledWith("/");
   });
 
-  it("asks for a 6-digit code before calling Supabase", async () => {
-    const state = await verify("me@example.com", "12345");
-    expect(auth.verifyOtp).not.toHaveBeenCalled();
-    expect(state).toMatchObject({ step: "code", error: "Enter the 6-digit code from the email." });
+  it("asks for both fields before calling Supabase", async () => {
+    expect(await signIn("nope", "secret")).toEqual({
+      email: "nope",
+      error: "Enter your email and password.",
+    });
+    expect(await signIn("me@example.com", "")).toMatchObject({
+      error: "Enter your email and password.",
+    });
+    expect(auth.signInWithPassword).not.toHaveBeenCalled();
   });
 
-  it("gives the same answer for a wrong code and an unapproved email", async () => {
-    auth.verifyOtp.mockResolvedValue({ error: { code: "otp_expired" } });
-    const wrongCode = await verify("me@example.com", "000000");
-    const otherEmail = await verify("other@example.com", "123456");
+  it("gives the same answer for a wrong password and an unapproved email", async () => {
+    auth.signInWithPassword.mockResolvedValue({
+      error: { code: "invalid_credentials", status: 400 },
+    });
+    const wrongPassword = await signIn("me@example.com", "wrong");
+    const otherEmail = await signIn("other@example.com", "anything");
 
-    expect(wrongCode.error).toBe("That code is incorrect or has expired.");
-    expect(otherEmail.error).toBe(wrongCode.error);
-    expect(auth.verifyOtp).toHaveBeenCalledTimes(1);
+    expect(wrongPassword.error).toBe("Incorrect email or password.");
+    expect(otherEmail.error).toBe(wrongPassword.error);
+    // The unapproved email never reaches Supabase.
+    expect(auth.signInWithPassword).toHaveBeenCalledTimes(1);
     expect(redirect).not.toHaveBeenCalled();
   });
 
-  it("can start over with a different email", async () => {
-    const state = await login(
-      { step: "code", email: "me@example.com" },
-      form({ intent: "restart" }),
-    );
-    expect(state).toEqual({ step: "email" });
+  it("explains rate limiting without details", async () => {
+    auth.signInWithPassword.mockResolvedValue({
+      error: { code: "over_request_rate_limit", status: 429 },
+    });
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const state = await signIn("me@example.com", "secret");
+    expect(state).toEqual({
+      email: "me@example.com",
+      error: "Too many attempts. Wait a few minutes and try again.",
+    });
   });
 });

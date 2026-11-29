@@ -31,9 +31,9 @@ Fill in `.env.local`:
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`: the **Publishable** key from `pnpm db:status`.
 - `HUB_APPROVED_EMAIL`: the one email allowed to sign in.
 
-Create that user once. Open Studio at <http://127.0.0.1:54323>, go to **Authentication → Add user → Create new user**, enter the approved email and tick **Auto Confirm User**. A password isn't needed: HUB signs in with emailed codes, and sign-up is disabled.
+Create that user once. Open Studio at <http://127.0.0.1:54323>, go to **Authentication → Add user → Create new user**, enter the approved email, set a long random password (save it in your password manager) and tick **Auto Confirm User**. Sign-up is disabled, so this is the only way an account is created.
 
-To sign in, enter the email at `/login`. Local emails aren't really sent; read the 6-digit code in Mailpit at <http://127.0.0.1:54324>.
+To sign in, enter that email and password at `/login`.
 
 ## Database
 
@@ -45,7 +45,7 @@ To sign in, enter the email at `/login`. Local emails aren't really sent; read t
 ## Testing
 
 - `pnpm test`: unit and component tests (Vitest). No services needed.
-- `pnpm test:e2e`: end-to-end tests (Playwright) against **local Supabase**, so run `pnpm db:start` first. It builds the app and serves it on port 3100 with its own test identity (`e2e@hub.test`), signs in through the real UI by reading codes from Mailpit, and runs axe accessibility checks on desktop and mobile. First time only: `pnpm exec playwright install chromium`.
+- `pnpm test:e2e`: end-to-end tests (Playwright) against **local Supabase**, so run `pnpm db:start` first. It builds the app and serves it on port 3100 with its own test identity (`e2e@hub.test`), signs in through the real UI, and runs axe accessibility checks on desktop and mobile. First time only: `pnpm exec playwright install chromium`.
 - CI (GitHub Actions) runs both on every push and pull request.
 
 ## Scripts

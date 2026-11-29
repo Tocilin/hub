@@ -17,11 +17,10 @@ if (!process.env.E2E_SUPABASE_SECRET_KEY) {
     execSync("pnpm -s exec supabase status -o json", {
       stdio: ["ignore", "pipe", "ignore"],
     }).toString(),
-  ) as { API_URL: string; PUBLISHABLE_KEY: string; SECRET_KEY: string; MAILPIT_URL: string };
+  ) as { API_URL: string; PUBLISHABLE_KEY: string; SECRET_KEY: string };
   process.env.E2E_SUPABASE_URL = status.API_URL;
   process.env.E2E_SUPABASE_PUBLISHABLE_KEY = status.PUBLISHABLE_KEY;
   process.env.E2E_SUPABASE_SECRET_KEY = status.SECRET_KEY;
-  process.env.E2E_MAILPIT_URL = status.MAILPIT_URL;
 }
 
 export default defineConfig({
