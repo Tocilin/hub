@@ -7,14 +7,14 @@ import { appPath, getLauncherApps } from "@/platform/registry";
  * mounted while you switch, so only the page below changes.
  */
 export default function AppsLayout({ children }: { children: React.ReactNode }) {
-  const apps: SwitcherApp[] = getLauncherApps()
-    .filter((app) => app.status === "active")
-    .map((app) => ({
-      id: app.id,
-      name: app.name,
-      href: appPath(app),
-      icon: <AppIcon app={app} size="sm" />,
-    }));
+  // Every app on the launcher; coming-soon ones are greyed out and not clickable.
+  const apps: SwitcherApp[] = getLauncherApps().map((app) => ({
+    id: app.id,
+    name: app.name,
+    href: appPath(app),
+    icon: <AppIcon app={app} size="sm" />,
+    disabled: app.status !== "active",
+  }));
 
   return (
     <div className="flex min-h-dvh flex-col">

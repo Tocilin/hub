@@ -8,6 +8,7 @@ vi.mock("next/navigation", () => ({ usePathname: () => "/apps/house" }));
 const apps: SwitcherApp[] = [
   { id: "finance", name: "Finance", href: "/apps/finance", icon: <span /> },
   { id: "house", name: "House", href: "/apps/house", icon: <span /> },
+  { id: "food", name: "Food", href: "/apps/food", icon: <span />, disabled: true },
 ];
 
 describe("AppSwitcher", () => {
@@ -21,6 +22,15 @@ describe("AppSwitcher", () => {
     expect(screen.getByRole("link", { name: "Finance" })).toHaveAttribute("href", "/apps/finance");
     expect(screen.getByRole("link", { name: "Finance" })).not.toHaveAttribute("aria-current");
     expect(screen.getByRole("link", { name: "House" })).toHaveAttribute("aria-current", "page");
+  });
+
+  it("shows coming-soon apps without a link", () => {
+    Element.prototype.scrollIntoView = vi.fn();
+    render(<AppSwitcher apps={apps} />);
+    expect(screen.queryByRole("link", { name: /Food/ })).not.toBeInTheDocument();
+    expect(screen.getByText("Food").closest("[data-disabled]")).toHaveTextContent(
+      "Food (coming soon)",
+    );
   });
 
   it("scrolls the current app into view", () => {

@@ -22,6 +22,8 @@ export type SwitcherApp = {
    * passed from the server to this client component; rendered elements can.
    */
   icon: React.ReactNode;
+  /** Coming soon: shown greyed out and not clickable. */
+  disabled?: boolean;
 };
 
 export function AppSwitcher({ apps }: { apps: readonly SwitcherApp[] }) {
@@ -45,6 +47,17 @@ export function AppSwitcher({ apps }: { apps: readonly SwitcherApp[] }) {
         </li>
         {apps.map((app) => {
           const { href } = app;
+          if (app.disabled) {
+            return (
+              <li key={app.id} className="shrink-0">
+                <span data-disabled="" className={`${itemClass} cursor-default opacity-40`}>
+                  {app.icon}
+                  {app.name}
+                  <span className="sr-only"> (coming soon)</span>
+                </span>
+              </li>
+            );
+          }
           const active = pathname === href || pathname.startsWith(`${href}/`);
           return (
             <li key={app.id} className="shrink-0">
