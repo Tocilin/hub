@@ -1,13 +1,12 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Slider } from "@/components/ui/slider";
+import { cn } from "@/lib/utils";
 
-import { saveHousePlan } from "../data/actions";
+import { saveHouseSavings } from "../data/actions";
 import {
   formatDollars,
   formatDuration,
@@ -18,149 +17,120 @@ import {
 } from "../lib/plan";
 import type { HouseFormState } from "../lib/schema";
 
-import { HouseMeter } from "./house-meter";
+import { FILL_INSETS, HouseMeter } from "./house-meter";
 
-const SLIDER_STEP = 500;
+const STEP = 500;
+/** An unsaved change snaps back this long after the finger lifts. */
+export const SNAP_BACK_MS = 3000;
 const initialState: HouseFormState = {};
-
-/** Typed text → dollars, or null while it isn't a number yet. */
-function toAmount(text: string): number | null {
-  const cleaned = text.replace(/[$,\s]/g, "");
-  if (cleaned === "") return null;
-  const value = Number(cleaned);
-  return Number.isFinite(value) && value >= 0 ? value : null;
-}
 
 function Projection({ plan, today }: { plan: HousePlan; today: Date }) {
   const result = projection(plan, today);
-  if (!result) {
-    return <>Add a monthly amount to see when you&apos;ll get there.</>;
-  }
-  if (result.months === 0) {
-    return <>Goal reached. Time to go house hunting!</>;
-  }
+  if (!result) return null;
+  if (result.months === 0) return <>Goal reached. Time to go house hunting!</>;
   return (
     <>
-      At {formatDollars(plan.monthly)} a month, you&apos;ll reach {formatDollars(plan.goal)} by{" "}
-      <strong className="font-semibold text-foreground">{formatMonthYear(result.reachedBy)}</strong>{" "}
-      ({formatDuration(result.months)}).
+      At {formatDollars(plan.monthly)} a month: {formatMonthYear(result.reachedBy)} (
+      {formatDuration(result.months)})
     </>
   );
 }
 
+/**
+ * The house fills up with what's saved. Drag up or down on the house to change the
+ * amount, then Save; an unsaved change snaps back after a moment.
+ */
 export function HouseSavings({ initial, today }: { initial: HousePlan; today: string }) {
-  const [state, formAction, pending] = useActionState(saveHousePlan, initialState);
-  const [savedText, setSavedText] = useState(String(initial.saved));
-  const [goalText, setGoalText] = useState(String(initial.goal));
-  const [monthlyText, setMonthlyText] = useState(String(initial.monthly));
+  const [state, formAction, pending] = useActionState(saveHouseSavings, initialState);
+  const stored = initial.saved;
+  const [value, setValue] = useState(stored);
+  const snapBack = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  // The picture and the projection follow what's typed, before it's saved.
-  const plan: HousePlan = {
-    saved: toAmount(savedText) ?? 0,
-    goal: toAmount(goalText) || initial.goal,
-    monthly: toAmount(monthlyText) ?? 0,
-  };
+  const dirty = value !== stored;
+  const plan: HousePlan = { ...initial, saved: value };
   const percent = Math.round(progress(plan) * 100);
-  const sliderMax = Math.max(plan.goal, plan.saved);
-  const describedBy = state.error ? "house-error" : undefined;
+  // Room above the goal, so an amount past it can still be shown and dragged.
+  const max = Math.max(initial.goal, stored);
+
+  function cancelSnapBack() {
+    clearTimeout(snapBack.current);
+  }
+
+  // A save in flight or a fresh stored value means there's nothing to undo.
+  useEffect(() => {
+    if (pending) cancelSnapBack();
+  }, [pending]);
+  useEffect(() => cancelSnapBack, []);
 
   return (
-    <div className="grid items-start gap-6 md:grid-cols-2">
-      <Card className="shadow-raised">
-        <CardContent className="flex flex-col items-center gap-4 pt-6">
-          <HouseMeter plan={plan} />
-          <div className="text-center">
-            <p className="text-4xl font-semibold tracking-tight tabular-nums">
-              {formatDollars(plan.saved)}
-            </p>
-            <p className="text-sm text-muted-foreground tabular-nums">
-              of {formatDollars(plan.goal)} · {percent}%
-            </p>
-          </div>
-          <p className="text-center text-sm text-muted-foreground">
-            <Projection plan={plan} today={new Date(today)} />
+    <form
+      action={formAction}
+      onSubmit={cancelSnapBack}
+      className="mx-auto flex w-full max-w-sm flex-col items-center gap-6"
+    >
+      <div className="text-center">
+        <p className="text-5xl font-semibold tracking-tight tabular-nums">{formatDollars(value)}</p>
+        <p className="mt-1 text-sm text-muted-foreground tabular-nums">
+          of {formatDollars(initial.goal)} · {percent}%
+        </p>
+      </div>
+
+      <div className="relative w-full max-w-80">
+        <HouseMeter plan={plan} />
+        <Slider
+          orientation="vertical"
+          aria-label="Saved for the house"
+          aria-valuetext={formatDollars(value)}
+          min={0}
+          max={max}
+          step={STEP}
+          value={[Math.min(value, max)]}
+          // Radix calls onValueCommit before onValueChange, so the snap-back timer is
+          // stopped when a drag starts, not on every change.
+          onPointerDown={cancelSnapBack}
+          onValueChange={([next]) => {
+            if (next !== undefined) setValue(next);
+          }}
+          onValueCommit={([next]) => {
+            cancelSnapBack();
+            if (next !== undefined && next !== stored) {
+              snapBack.current = setTimeout(() => setValue(stored), SNAP_BACK_MS);
+            }
+          }}
+          style={FILL_INSETS}
+          className={cn(
+            // Covers the house, so a drag anywhere on it moves the level.
+            "absolute inset-x-[10%] min-h-0 w-auto cursor-grab active:cursor-grabbing data-vertical:h-auto",
+            "[&_[data-slot=slider-range]]:bg-transparent [&_[data-slot=slider-track]]:bg-transparent",
+            "[&_[data-slot=slider-thumb]]:h-2.5 [&_[data-slot=slider-thumb]]:w-24 [&_[data-slot=slider-thumb]]:border-2 [&_[data-slot=slider-thumb]]:border-background [&_[data-slot=slider-thumb]]:bg-foreground [&_[data-slot=slider-thumb]]:shadow-raised",
+          )}
+        />
+      </div>
+
+      <p className="min-h-5 text-center text-sm text-muted-foreground">
+        <Projection plan={plan} today={new Date(today)} />
+      </p>
+
+      <input type="hidden" name="saved" value={value} />
+
+      {/* Space is kept for the button, so the house doesn't jump when it appears. */}
+      <div className="flex min-h-16 w-full flex-col items-center gap-2">
+        {dirty || pending ? (
+          <Button type="submit" size="lg" className="h-12 w-full text-base" disabled={pending}>
+            {pending ? "Saving…" : `Save ${formatDollars(value)}`}
+          </Button>
+        ) : (
+          <p className="pt-3 text-sm text-muted-foreground">Drag the house up or down</p>
+        )}
+        {state.error && (
+          <p role="alert" className="text-sm text-destructive">
+            {state.error}
           </p>
-        </CardContent>
-      </Card>
-
-      <Card className="shadow-raised">
-        <CardContent className="pt-6">
-          <form action={formAction} className="space-y-6" noValidate>
-            <div className="space-y-3">
-              <Label htmlFor="house-saved">Saved so far</Label>
-              <input
-                type="range"
-                aria-label="Saved so far, slider"
-                aria-valuetext={formatDollars(plan.saved)}
-                min={0}
-                max={sliderMax}
-                step={SLIDER_STEP}
-                value={Math.min(plan.saved, sliderMax)}
-                onChange={(event) => setSavedText(event.target.value)}
-                className="h-2 w-full cursor-pointer accent-app-teal"
-              />
-              <Input
-                id="house-saved"
-                name="saved"
-                inputMode="decimal"
-                autoComplete="off"
-                value={savedText}
-                onChange={(event) => setSavedText(event.target.value)}
-                className="h-11 text-lg tabular-nums"
-                aria-invalid={!!state.error || undefined}
-                aria-describedby={describedBy}
-              />
-              <p className="text-sm text-muted-foreground">
-                Check the savings account, then drag or type the balance.
-              </p>
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-2">
-                <Label htmlFor="house-goal">Goal</Label>
-                <Input
-                  id="house-goal"
-                  name="goal"
-                  inputMode="decimal"
-                  autoComplete="off"
-                  value={goalText}
-                  onChange={(event) => setGoalText(event.target.value)}
-                  className="h-11 tabular-nums"
-                  aria-describedby={describedBy}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="house-monthly">Added each month</Label>
-                <Input
-                  id="house-monthly"
-                  name="monthly"
-                  inputMode="decimal"
-                  autoComplete="off"
-                  value={monthlyText}
-                  onChange={(event) => setMonthlyText(event.target.value)}
-                  className="h-11 tabular-nums"
-                  aria-describedby={describedBy}
-                />
-              </div>
-            </div>
-
-            {state.error && (
-              <p id="house-error" role="alert" className="text-sm text-destructive">
-                {state.error}
-              </p>
-            )}
-
-            <div className="flex items-center gap-4">
-              <Button type="submit" size="lg" className="h-11 px-6" disabled={pending}>
-                {pending ? "Saving…" : "Save"}
-              </Button>
-              <p role="status" className="text-sm text-muted-foreground">
-                {state.savedAt && !pending && !state.error ? "Saved" : ""}
-              </p>
-            </div>
-          </form>
-        </CardContent>
-      </Card>
-    </div>
+        )}
+        <p role="status" className="sr-only">
+          {state.savedAt && !dirty && !pending ? "Saved" : ""}
+        </p>
+      </div>
+    </form>
   );
 }

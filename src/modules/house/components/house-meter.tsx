@@ -3,8 +3,15 @@ import { useId } from "react";
 import { formatDollars, progress, type HousePlan } from "../lib/plan";
 
 // The house outline in a 200×200 box: roof peak at the top, floor at the bottom.
+const BOX = 200;
 const TOP = 16;
 const FLOOR = 188;
+
+/** Where the fill can move, as CSS insets of the drawing, so a control can sit exactly on it. */
+export const FILL_INSETS = {
+  top: `${(TOP / BOX) * 100}%`,
+  bottom: `${((BOX - FLOOR) / BOX) * 100}%`,
+};
 const OUTLINE = `M100 ${TOP} L186 92 L166 92 L166 ${FLOOR} L34 ${FLOOR} L34 92 L14 92 Z`;
 // More lines than this would just be a texture.
 const MAX_STEPS = 40;
@@ -35,7 +42,7 @@ export function HouseMeter({ plan }: { plan: HousePlan }) {
       viewBox="0 0 200 200"
       role="img"
       aria-label={`House ${Math.round(share * 100)}% full: ${formatDollars(plan.saved)} of ${formatDollars(plan.goal)}`}
-      className="h-auto w-full max-w-sm text-foreground"
+      className="block h-auto w-full text-foreground"
     >
       <defs>
         <clipPath id={clipId}>
@@ -50,7 +57,7 @@ export function HouseMeter({ plan }: { plan: HousePlan }) {
           y={fillY}
           width="200"
           height={FLOOR - fillY}
-          className="fill-app-teal transition-[y,height] duration-300 ease-out motion-reduce:transition-none"
+          className="fill-app-teal transition-[y,height] duration-200 ease-out motion-reduce:transition-none"
         />
         {steps.map((y) => (
           <line
