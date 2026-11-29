@@ -41,7 +41,7 @@ export default defineConfig({
       name: "mobile",
       use: { ...devices["Pixel 7"], storageState: "tests/e2e/.auth/user.json" },
       dependencies: ["setup"],
-      testMatch: /(launcher|settings)\.spec\.ts/,
+      testMatch: /(launcher|settings|finance)\.spec\.ts/,
     },
   ],
   webServer: {

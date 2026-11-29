@@ -1,3 +1,6 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
+
 import { Wallet } from "lucide-react";
 import { describe, expect, it } from "vitest";
 
@@ -18,8 +21,11 @@ describe("app registry", () => {
     expect(validateRegistry(apps)).toEqual([]);
   });
 
-  it("ships no launchable apps in Phase 1", () => {
-    expect(apps.filter((entry) => entry.status === "active")).toEqual([]);
+  it("only marks apps active that have a route", () => {
+    for (const entry of apps.filter((candidate) => candidate.status === "active")) {
+      const routeDir = path.join(process.cwd(), "src/app/(platform)/apps", entry.id);
+      expect(existsSync(routeDir), `${entry.id} has no route at ${routeDir}`).toBe(true);
+    }
   });
 });
 

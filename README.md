@@ -50,17 +50,18 @@ To sign in, enter that email and password at `/login`.
 
 ## Scripts
 
-| Script                              | Purpose                                    |
-| ----------------------------------- | ------------------------------------------ |
-| `pnpm dev`                          | Start the dev server                       |
-| `pnpm build` / `pnpm start`         | Production build / serve                   |
-| `pnpm typecheck`                    | TypeScript, no emit                        |
-| `pnpm lint`                         | ESLint                                     |
-| `pnpm format` / `pnpm format:check` | Prettier                                   |
-| `pnpm test`                         | Unit and component tests (Vitest)          |
-| `pnpm test:e2e`                     | End-to-end tests (needs `pnpm db:start`)   |
-| `pnpm check`                        | Typecheck, lint, format, unit tests, build |
-| `pnpm db:start` / `pnpm db:stop`    | Start / stop local Supabase                |
-| `pnpm db:status`                    | Local URLs and keys                        |
-| `pnpm db:reset`                     | Recreate the local DB from migrations      |
-| `pnpm db:migration <name>`          | Create a new migration file                |
+| Script                                                | Purpose                                                     |
+| ----------------------------------------------------- | ----------------------------------------------------------- |
+| `pnpm dev`                                            | Start the dev server                                        |
+| `pnpm build` / `pnpm start`                           | Production build / serve                                    |
+| `pnpm typecheck`                                      | TypeScript, no emit                                         |
+| `pnpm lint`                                           | ESLint                                                      |
+| `pnpm format` / `pnpm format:check`                   | Prettier                                                    |
+| `pnpm test`                                           | Unit and component tests (Vitest)                           |
+| `pnpm test:e2e`                                       | End-to-end tests (needs `pnpm db:start`)                    |
+| `pnpm check`                                          | Typecheck, lint, format, unit tests, build                  |
+| `pnpm db:start` / `pnpm db:stop`                      | Start / stop local Supabase                                 |
+| `pnpm db:status`                                      | Local URLs and keys                                         |
+| `pnpm db:reset`                                       | Recreate the local DB from migrations                       |
+| `pnpm db:migration <name>`                            | Create a new migration file                                 |
+| `pnpm finance:sync --month … --income … --expenses …` | Write a Finance month (see `src/modules/finance/README.md`) |

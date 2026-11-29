@@ -22,7 +22,8 @@
     "db:status": "supabase status",
     "db:reset": "supabase db reset",
     "db:migration": "supabase migration new",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "finance:sync": "node scripts/finance-sync.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

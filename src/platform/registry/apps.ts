@@ -13,7 +13,7 @@ export const apps: readonly HubApp[] = [
     description: "Accounts, budgets and spending",
     icon: Wallet,
     color: "green",
-    status: "coming-soon",
+    status: "active",
   },
   {
     id: "wardrobe",

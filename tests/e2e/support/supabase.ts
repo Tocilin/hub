@@ -22,6 +22,15 @@ async function admin(path: string, init?: RequestInit): Promise<Response> {
   });
 }
 
+async function userId(email: string): Promise<string> {
+  const { users } = (await (await admin("/users?per_page=1000")).json()) as {
+    users: { id: string; email: string }[];
+  };
+  const user = users.find((candidate) => candidate.email === email);
+  if (!user) throw new Error(`No user ${email}`);
+  return user.id;
+}
+
 /** Creates a confirmed user with this password, or resets the password if the user exists. */
 export async function ensureUser(email: string, password: string): Promise<void> {
   const created = await admin("/users", {
@@ -35,14 +44,31 @@ export async function ensureUser(email: string, password: string): Promise<void>
     throw new Error(`Could not create ${email}: ${created.status} ${error_code}`);
   }
 
-  const { users } = (await (await admin("/users?per_page=1000")).json()) as {
-    users: { id: string; email: string }[];
-  };
-  const user = users.find((candidate) => candidate.email === email);
-  if (!user) throw new Error(`${email} exists but was not listed`);
-  const updated = await admin(`/users/${user.id}`, {
+  const updated = await admin(`/users/${await userId(email)}`, {
     method: "PUT",
     body: JSON.stringify({ password }),
   });
   if (!updated.ok) throw new Error(`Could not set the password for ${email}: ${updated.status}`);
+}
+
+/** Writes one Finance month for the user, as scripts/finance-sync.mjs does. */
+export async function seedFinanceMonth(
+  email: string,
+  month: { month: string; income: number; expenses: number },
+): Promise<void> {
+  const secretKey = process.env.E2E_SUPABASE_SECRET_KEY!;
+  const response = await fetch(
+    `${local("E2E_SUPABASE_URL")}/rest/v1/finance_monthly_summaries?on_conflict=user_id,month`,
+    {
+      method: "POST",
+      headers: {
+        apikey: secretKey,
+        Authorization: `Bearer ${secretKey}`,
+        "Content-Type": "application/json",
+        Prefer: "resolution=merge-duplicates,return=minimal",
+      },
+      body: JSON.stringify({ user_id: await userId(email), currency: "USD", ...month }),
+    },
+  );
+  if (!response.ok) throw new Error(`Could not seed Finance: ${response.status}`);
 }
