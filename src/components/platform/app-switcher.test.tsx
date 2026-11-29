@@ -1,14 +1,13 @@
 import { render, screen } from "@testing-library/react";
-import { Wallet, House } from "lucide-react";
 import { describe, expect, it, vi } from "vitest";
 
-import { AppSwitcher } from "./app-switcher";
+import { AppSwitcher, type SwitcherApp } from "./app-switcher";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/apps/house" }));
 
-const apps = [
-  { id: "finance", name: "Finance", icon: Wallet, color: "green" as const },
-  { id: "house", name: "House", icon: House, color: "teal" as const },
+const apps: SwitcherApp[] = [
+  { id: "finance", name: "Finance", href: "/apps/finance", icon: <span /> },
+  { id: "house", name: "House", href: "/apps/house", icon: <span /> },
 ];
 
 describe("AppSwitcher", () => {

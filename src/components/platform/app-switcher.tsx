@@ -6,10 +6,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 
-import { appPath, type HubApp } from "@/platform/registry";
-
-import { AppIcon } from "./app-icon";
-
 const itemClass =
   "flex h-11 shrink-0 snap-start items-center gap-2 rounded-xl pr-3 pl-1.5 text-sm font-medium text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=page]:bg-muted aria-[current=page]:text-foreground";
 
@@ -17,11 +13,18 @@ const itemClass =
  * A row of apps for switching on the fly. It scrolls sideways when the apps don't fit,
  * and keeps the current one in view.
  */
-export function AppSwitcher({
-  apps,
-}: {
-  apps: readonly Pick<HubApp, "id" | "name" | "icon" | "color">[];
-}) {
+export type SwitcherApp = {
+  id: string;
+  name: string;
+  href: `/apps/${string}`;
+  /**
+   * The app's icon, already rendered. Icon components are functions, which can't be
+   * passed from the server to this client component; rendered elements can.
+   */
+  icon: React.ReactNode;
+};
+
+export function AppSwitcher({ apps }: { apps: readonly SwitcherApp[] }) {
   const pathname = usePathname();
   const current = useRef<HTMLAnchorElement>(null);
 
@@ -41,7 +44,7 @@ export function AppSwitcher({
           </Link>
         </li>
         {apps.map((app) => {
-          const href = appPath(app);
+          const { href } = app;
           const active = pathname === href || pathname.startsWith(`${href}/`);
           return (
             <li key={app.id} className="shrink-0">
@@ -52,7 +55,7 @@ export function AppSwitcher({
                 aria-current={active ? "page" : undefined}
                 className={itemClass}
               >
-                <AppIcon app={app} size="sm" />
+                {app.icon}
                 {app.name}
               </Link>
             </li>

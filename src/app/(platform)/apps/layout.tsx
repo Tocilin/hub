@@ -1,14 +1,20 @@
-import { AppSwitcher } from "@/components/platform/app-switcher";
-import { getLauncherApps } from "@/platform/registry";
+import { AppIcon } from "@/components/platform/app-icon";
+import { AppSwitcher, type SwitcherApp } from "@/components/platform/app-switcher";
+import { appPath, getLauncherApps } from "@/platform/registry";
 
 /**
  * Shared by every app: a sticky header for switching between apps on the fly. It stays
  * mounted while you switch, so only the page below changes.
  */
 export default function AppsLayout({ children }: { children: React.ReactNode }) {
-  const apps = getLauncherApps()
+  const apps: SwitcherApp[] = getLauncherApps()
     .filter((app) => app.status === "active")
-    .map(({ id, name, icon, color }) => ({ id, name, icon, color }));
+    .map((app) => ({
+      id: app.id,
+      name: app.name,
+      href: appPath(app),
+      icon: <AppIcon app={app} size="sm" />,
+    }));
 
   return (
     <div className="flex min-h-dvh flex-col">
