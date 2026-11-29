@@ -27,7 +27,6 @@ function levelY(share: number): number {
 export function HouseMeter({ plan }: { plan: HousePlan }) {
   const clipId = useId();
   const share = progress(plan);
-  const fillY = levelY(share);
 
   const steps: number[] = [];
   if (plan.monthly > 0 && plan.goal > 0) {
@@ -52,12 +51,15 @@ export function HouseMeter({ plan }: { plan: HousePlan }) {
 
       <g clipPath={`url(#${clipId})`}>
         <rect x="0" y={TOP} width="200" height={FLOOR - TOP} className="fill-app-teal/10" />
+        {/* Scaled from the floor rather than resized: Chrome can stall CSS transitions
+            of SVG y/height, while transforms animate reliably. */}
         <rect
           x="0"
-          y={fillY}
+          y={TOP}
           width="200"
-          height={FLOOR - fillY}
-          className="fill-app-teal transition-[y,height] duration-200 ease-out motion-reduce:transition-none"
+          height={FLOOR - TOP}
+          style={{ transform: `scaleY(${share})` }}
+          className="origin-bottom fill-app-teal transition-transform duration-150 ease-out [transform-box:fill-box] motion-reduce:transition-none"
         />
         {steps.map((y) => (
           <line
