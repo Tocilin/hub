@@ -1,0 +1,64 @@
+"use client";
+
+import { LayoutGrid } from "lucide-react";
+import type { Route } from "next";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
+
+import { appPath, type HubApp } from "@/platform/registry";
+
+import { AppIcon } from "./app-icon";
+
+const itemClass =
+  "flex h-11 shrink-0 snap-start items-center gap-2 rounded-xl pr-3 pl-1.5 text-sm font-medium text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=page]:bg-muted aria-[current=page]:text-foreground";
+
+/**
+ * A row of apps for switching on the fly. It scrolls sideways when the apps don't fit,
+ * and keeps the current one in view.
+ */
+export function AppSwitcher({
+  apps,
+}: {
+  apps: readonly Pick<HubApp, "id" | "name" | "icon" | "color">[];
+}) {
+  const pathname = usePathname();
+  const current = useRef<HTMLAnchorElement>(null);
+
+  useEffect(() => {
+    current.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [pathname]);
+
+  return (
+    <nav aria-label="Apps" className="min-w-0 flex-1">
+      <ul className="flex snap-x [scrollbar-width:none] gap-1 overflow-x-auto overscroll-x-contain px-gutter py-1.5 [&::-webkit-scrollbar]:hidden">
+        <li className="shrink-0">
+          <Link href="/" aria-current={pathname === "/" ? "page" : undefined} className={itemClass}>
+            <span className="grid size-8 place-items-center rounded-[10px] bg-foreground text-background">
+              <LayoutGrid aria-hidden="true" className="size-4" strokeWidth={1.75} />
+            </span>
+            HUB
+          </Link>
+        </li>
+        {apps.map((app) => {
+          const href = appPath(app);
+          const active = pathname === href || pathname.startsWith(`${href}/`);
+          return (
+            <li key={app.id} className="shrink-0">
+              <Link
+                // Registry ids are dynamic; the route guard in each app's layout checks them.
+                href={href as Route}
+                ref={active ? current : undefined}
+                aria-current={active ? "page" : undefined}
+                className={itemClass}
+              >
+                <AppIcon app={app} size="sm" />
+                {app.name}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}

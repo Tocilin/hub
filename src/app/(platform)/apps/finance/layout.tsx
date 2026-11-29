@@ -1,7 +1,5 @@
 import { notFound } from "next/navigation";
 
-import { AppIcon } from "@/components/platform/app-icon";
-import { AppShell } from "@/components/platform/app-shell";
 import { getActiveApp } from "@/platform/registry";
 
 export default function FinanceLayout({ children }: { children: React.ReactNode }) {
@@ -9,8 +7,9 @@ export default function FinanceLayout({ children }: { children: React.ReactNode 
   if (!app) notFound();
 
   return (
-    <AppShell title={app.name} identity={<AppIcon app={app} size="sm" />}>
+    <main className="mx-auto w-full max-w-5xl flex-1 px-gutter py-6">
+      <h1 className="sr-only">{app.name}</h1>
       {children}
-    </AppShell>
+    </main>
   );
 }

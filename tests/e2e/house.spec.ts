@@ -64,6 +64,8 @@ test.describe("House", () => {
   test("follows a drag up the house", async ({ page }) => {
     await page.goto("/apps/house");
     const house = page.getByRole("img", { name: /^House \d+% full/ });
+    // Wait until the house has been sized to the screen, so the drag hits it.
+    await expect(house.locator("..")).toHaveAttribute("style", /width:\s*\d+px/);
     const box = (await house.boundingBox())!;
     const x = box.x + box.width / 2;
 

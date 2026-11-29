@@ -17,9 +17,19 @@ test.describe("Finance", () => {
     await expectAccessible(page);
   });
 
-  test("leads back to HUB", async ({ page }) => {
+  test("switches apps from the header", async ({ page }) => {
     await page.goto("/apps/finance");
-    await page.getByRole("link", { name: "HUB" }).click();
+    const apps = page.getByRole("navigation", { name: "Apps" });
+    await expect(apps.getByRole("link", { name: "Finance" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+
+    await apps.getByRole("link", { name: "House" }).click();
+    await expect(page).toHaveURL("/apps/house");
+    await expect(apps.getByRole("link", { name: "House" })).toHaveAttribute("aria-current", "page");
+
+    await apps.getByRole("link", { name: "HUB" }).click();
     await expect(page).toHaveURL("/");
   });
 });

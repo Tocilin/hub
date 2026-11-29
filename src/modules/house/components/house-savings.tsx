@@ -90,8 +90,9 @@ export function HouseSavings({ initial }: { initial: HousePlan }) {
           className="relative"
           style={{
             aspectRatio: ASPECT_RATIO,
-            // Full width until measured (first paint, tests).
-            width: houseWidth ?? "100%",
+            // Until measured (first paint, tests): a close estimate, so the house doesn't
+            // start oversized and jump.
+            width: houseWidth ?? `min(100%, calc((100dvh - 12rem) * ${ASPECT_RATIO}))`,
           }}
         >
           <HouseMeter plan={plan} />

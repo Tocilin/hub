@@ -46,13 +46,11 @@ src/app/(platform)/apps/recipes/
   error.tsx     # ErrorState with retry
 ```
 
-The layout guards the route, so an app is only reachable while it is `active`:
+The layout guards the route, so an app is only reachable while it is `active`. The header with the app switcher comes from the shared `src/app/(platform)/apps/layout.tsx`; the app's layout renders only its own page area:
 
 ```tsx
 import { notFound } from "next/navigation";
 
-import { AppIcon } from "@/components/platform/app-icon";
-import { AppShell } from "@/components/platform/app-shell";
 import { getActiveApp } from "@/platform/registry";
 
 export default function RecipesLayout({ children }: { children: React.ReactNode }) {
@@ -60,14 +58,15 @@ export default function RecipesLayout({ children }: { children: React.ReactNode 
   if (!app) notFound();
 
   return (
-    <AppShell title={app.name} identity={<AppIcon app={app} size="sm" />}>
+    <main className="mx-auto w-full max-w-5xl flex-1 px-gutter py-6">
+      <h1 className="sr-only">{app.name}</h1>
       {children}
-    </AppShell>
+    </main>
   );
 }
 ```
 
-`AppShell` is optional. An app may render its own layout and navigation, using the design tokens and primitives ([`design-system.md`](./design-system.md)). Routes under `(platform)` sit behind the platform auth gate automatically (from Milestone 4).
+Active apps appear in the switcher automatically, in registry order. Design for phones first: the switcher header is 3.5rem tall, and an app may use the full height below it (see House).
 
 Because the route is a static folder, use `next/link` with typed routes (`href="/apps/recipes/new"`). `pnpm typecheck` catches broken links.
 
