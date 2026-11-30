@@ -6,7 +6,6 @@ import { playTapSound } from "@/lib/tap-sound";
 import { TapSounds } from "./tap-sounds";
 
 vi.mock("@/lib/tap-sound", () => ({ playTapSound: vi.fn() }));
-vi.mock("@/lib/haptic", () => ({ haptic: vi.fn() }));
 
 describe("TapSounds", () => {
   afterEach(() => vi.mocked(playTapSound).mockClear());

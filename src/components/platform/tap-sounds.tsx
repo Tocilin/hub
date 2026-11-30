@@ -2,21 +2,19 @@
 
 import { useEffect } from "react";
 
-import { haptic } from "@/lib/haptic";
 import { playTapSound } from "@/lib/tap-sound";
 
 /**
- * Tap feedback for anything marked `data-tap-sound`: the click sound and a haptic tick.
+ * Tap feedback for anything marked `data-tap-sound`: the click sound.
  * One listener for the whole page, so the marked links can stay server components.
  */
 export function TapSounds() {
   useEffect(() => {
-    // On `click`: phones only allow sound and haptics from a finished tap.
+    // On `click`: phones only allow sound from a finished tap.
     const onClick = (event: MouseEvent) => {
       if (event.button !== 0) return;
       if (event.target instanceof Element && event.target.closest("[data-tap-sound]")) {
         playTapSound();
-        haptic();
       }
     };
     // iPhone Safari only shows :active (the pressed look) when a touch listener exists.
