@@ -1,5 +1,6 @@
 import {
   CalendarClock,
+  Dumbbell,
   HeartPulse,
   House,
   HousePlus,
@@ -37,6 +38,14 @@ export const apps: readonly HubApp[] = [
     description: "Our typical day, hour by hour",
     icon: CalendarClock,
     color: "fuchsia",
+    status: "active",
+  },
+  {
+    id: "fitness",
+    name: "Fitness",
+    description: "Morning full-body workout",
+    icon: Dumbbell,
+    color: "rose",
     status: "active",
   },
   {
