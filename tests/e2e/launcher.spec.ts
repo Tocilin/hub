@@ -55,6 +55,19 @@ test.describe("HUB home", () => {
     expect((await list.boundingBox())!.width).toBeLessThanOrEqual(448);
   });
 
+  test("app pages are never wider than the screen", async ({ page }) => {
+    // A wider page makes iPad zoom the whole app out (hidden labels in the app switcher
+    // once did this).
+    for (const app of getLauncherApps().filter((entry) => entry.status === "active")) {
+      await page.goto(`/apps/${app.id}`);
+      await expect(page.getByRole("navigation", { name: "Apps" })).toBeVisible();
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow, app.id).toBeLessThanOrEqual(0);
+    }
+  });
+
   test("is accessible", async ({ page }) => {
     await page.goto("/");
     await expectAccessible(page);

@@ -35,8 +35,10 @@ export function AppSwitcher({ apps }: { apps: readonly SwitcherApp[] }) {
   }, [pathname]);
 
   return (
+    // The list is `relative` so hidden labels (sr-only, absolutely positioned) stay inside
+    // its scroll area; otherwise they widen the page and iPad zooms it out to fit.
     <nav aria-label="Apps" className="min-w-0 flex-1">
-      <ul className="flex [scrollbar-width:none] gap-1 overflow-x-auto overscroll-x-contain px-gutter py-1.5 [&::-webkit-scrollbar]:hidden">
+      <ul className="relative flex [scrollbar-width:none] gap-1 overflow-x-auto overscroll-x-contain px-gutter py-1.5 [&::-webkit-scrollbar]:hidden">
         <li className="shrink-0">
           <Link
             href="/"
