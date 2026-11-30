@@ -4,6 +4,7 @@ import { useActionState, useCallback, useEffect, useRef, useState } from "react"
 
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
+import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
 
 import { saveHouseSavings } from "../data/actions";
@@ -138,6 +139,7 @@ export function HouseSavings({ initial }: { initial: HousePlan }) {
         <input type="hidden" name="saved" value={value} />
         {(dirty || pending) && (
           <Button type="submit" size="lg" className="h-12 w-full text-base" disabled={pending}>
+            {pending && <Spinner aria-hidden="true" role={undefined} aria-label={undefined} />}
             {pending ? "Saving…" : `Save ${formatDollars(value)}`}
           </Button>
         )}

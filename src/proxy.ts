@@ -7,8 +7,8 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Everything except Next.js internals, app icons, the web app manifest and static files.
+  // Everything except Next.js internals, app icons, launch screens, the web app manifest and static files.
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|apple-icon$|manifest.webmanifest$|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|apple-icon$|manifest.webmanifest$|splash$|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
   ],
 };

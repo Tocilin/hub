@@ -5,6 +5,7 @@ import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Spinner } from "@/components/ui/spinner";
 
 import { login } from "./actions";
 import type { LoginState } from "./schema";
@@ -57,7 +58,8 @@ export function LoginForm({ notice }: { notice?: string }) {
       )}
 
       <Button type="submit" size="lg" className="h-11 w-full" disabled={pending}>
-        Sign in
+        {pending && <Spinner aria-hidden="true" role={undefined} aria-label={undefined} />}
+        {pending ? "Signing in…" : "Sign in"}
       </Button>
     </form>
   );

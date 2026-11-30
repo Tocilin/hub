@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist } from "next/font/google";
 
 import { ThemeProvider } from "@/components/platform/theme-provider";
+import { startupImages } from "@/platform/pwa/startup-images";
 
 import "./globals.css";
 
@@ -12,7 +13,13 @@ export const metadata: Metadata = {
   description: "Private personal app launcher.",
   robots: { index: false, follow: false },
   // Opened from the home screen, iPhone and iPad show HUB as its own app.
-  appleWebApp: { capable: true, title: "HUB", statusBarStyle: "default" },
+  appleWebApp: {
+    capable: true,
+    title: "HUB",
+    statusBarStyle: "default",
+    // A launch screen instead of a blank one while the first page loads.
+    startupImage: startupImages(),
+  },
 };
 
 export const viewport: Viewport = {
