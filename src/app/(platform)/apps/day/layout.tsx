@@ -7,10 +7,9 @@ export default function DayLayout({ children }: { children: React.ReactNode }) {
   if (!app) notFound();
 
   return (
-    // The whole screen height below the header (3.5rem plus its 1px border).
     <main
       data-accent={app.color}
-      className="mx-auto flex min-h-[calc(100dvh-3.5rem-1px)] w-full max-w-5xl flex-col px-gutter py-4"
+      className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-gutter py-4"
     >
       <h1 className="sr-only">{app.name}</h1>
       {children}

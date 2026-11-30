@@ -82,13 +82,3 @@ export async function resetHouse(email: string): Promise<void> {
   );
   if (!response.ok) throw new Error(`Could not reset House: ${response.status}`);
 }
-
-/** Empties the user's typical day. */
-export async function resetDay(email: string): Promise<void> {
-  const secretKey = process.env.E2E_SUPABASE_SECRET_KEY!;
-  const response = await fetch(
-    `${local("E2E_SUPABASE_URL")}/rest/v1/day_blocks?user_id=eq.${await userId(email)}`,
-    { method: "DELETE", headers: { apikey: secretKey, Authorization: `Bearer ${secretKey}` } },
-  );
-  if (!response.ok) throw new Error(`Could not reset Day: ${response.status}`);
-}

@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 
-import { DaySchedule } from "@/modules/day/components/day-schedule";
-import { getDayBlocks } from "@/modules/day/data/blocks";
+import { DayRoutine } from "@/modules/day/components/day-routine";
 
 export const metadata: Metadata = { title: "Day · HUB" };
 
-export default async function DayPage() {
-  return <DaySchedule blocks={await getDayBlocks()} />;
+export default function DayPage() {
+  return <DayRoutine />;
 }
