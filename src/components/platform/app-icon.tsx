@@ -9,6 +9,7 @@ const colorClass: Record<AppColor, string> = {
   rose: "bg-app-rose",
   violet: "bg-app-violet",
   teal: "bg-app-teal",
+  fuchsia: "bg-app-fuchsia",
   slate: "bg-app-slate",
 };
 

@@ -1,7 +1,16 @@
 import type { LucideIcon } from "lucide-react";
 
 /** App identity colors; each maps to a `--app-*` token in globals.css. */
-export const appColors = ["blue", "green", "amber", "rose", "violet", "teal", "slate"] as const;
+export const appColors = [
+  "blue",
+  "green",
+  "amber",
+  "rose",
+  "violet",
+  "teal",
+  "fuchsia",
+  "slate",
+] as const;
 export type AppColor = (typeof appColors)[number];
 
 /**

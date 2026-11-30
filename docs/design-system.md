@@ -19,19 +19,19 @@ All tokens are CSS variables defined in `:root` (light) and `.dark`, and exposed
 
 ### Color
 
-| Role              | Utility                                            | Use                                                         |
-| ----------------- | -------------------------------------------------- | ----------------------------------------------------------- |
-| Page background   | `bg-background` / `text-foreground`                | The canvas                                                  |
-| Surface           | `bg-card` / `text-card-foreground`                 | Cards, tiles, panels                                        |
-| Elevated surface  | `bg-popover` / `text-popover-foreground`           | Menus, dialogs, popovers (add `shadow-overlay`)             |
-| Subtle fill       | `bg-muted`                                         | Tracks, wells, placeholder icons                            |
-| Secondary text    | `text-muted-foreground`                            | Descriptions, metadata (≥ 4.5:1 on background and muted)    |
-| Borders           | `border-border`, `border-input`                    | Dividers / form controls                                    |
-| Focus             | `ring-ring`                                        | Focus rings (applied by primitives)                         |
-| Interactive       | `bg-primary` / `text-primary-foreground`           | Primary actions                                             |
-| Quiet interactive | `bg-secondary`, `bg-accent`                        | Secondary actions, hover fills                              |
-| Status            | `text-success`, `text-warning`, `text-destructive` | Status text and icons. Use `bg-*/10` for tinted backgrounds |
-| App identity      | `bg-app-{blue,green,amber,rose,violet,teal,slate}` | App tile icons only. White icons on these meet ≥ 3:1        |
+| Role              | Utility                                                    | Use                                                         |
+| ----------------- | ---------------------------------------------------------- | ----------------------------------------------------------- |
+| Page background   | `bg-background` / `text-foreground`                        | The canvas                                                  |
+| Surface           | `bg-card` / `text-card-foreground`                         | Cards, tiles, panels                                        |
+| Elevated surface  | `bg-popover` / `text-popover-foreground`                   | Menus, dialogs, popovers (add `shadow-overlay`)             |
+| Subtle fill       | `bg-muted`                                                 | Tracks, wells, placeholder icons                            |
+| Secondary text    | `text-muted-foreground`                                    | Descriptions, metadata (≥ 4.5:1 on background and muted)    |
+| Borders           | `border-border`, `border-input`                            | Dividers / form controls                                    |
+| Focus             | `ring-ring`                                                | Focus rings (applied by primitives)                         |
+| Interactive       | `bg-primary` / `text-primary-foreground`                   | Primary actions                                             |
+| Quiet interactive | `bg-secondary`, `bg-accent`                                | Secondary actions, hover fills                              |
+| Status            | `text-success`, `text-warning`, `text-destructive`         | Status text and icons. Use `bg-*/10` for tinted backgrounds |
+| App identity      | `bg-app-{blue,green,amber,rose,violet,teal,fuchsia,slate}` | App tile icons only. White icons on these meet ≥ 3:1        |
 
 ### Typography
 

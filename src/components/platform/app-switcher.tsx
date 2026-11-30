@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 
 const itemClass =
-  "flex h-11 shrink-0 snap-start items-center gap-2 rounded-xl pr-3 pl-1.5 text-sm font-medium text-foreground/80 outline-none transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=page]:bg-muted aria-[current=page]:text-foreground";
+  "flex h-11 shrink-0 items-center gap-2 rounded-xl pr-3 pl-1.5 text-sm font-medium text-foreground/80 outline-none transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=page]:bg-muted aria-[current=page]:text-foreground";
 
 /**
  * A row of apps for switching on the fly. It scrolls sideways when the apps don't fit,
@@ -36,7 +36,7 @@ export function AppSwitcher({ apps }: { apps: readonly SwitcherApp[] }) {
 
   return (
     <nav aria-label="Apps" className="min-w-0 flex-1">
-      <ul className="flex snap-x [scrollbar-width:none] gap-1 overflow-x-auto overscroll-x-contain px-gutter py-1.5 [&::-webkit-scrollbar]:hidden">
+      <ul className="flex [scrollbar-width:none] gap-1 overflow-x-auto overscroll-x-contain px-gutter py-1.5 [&::-webkit-scrollbar]:hidden">
         <li className="shrink-0">
           <Link href="/" aria-current={pathname === "/" ? "page" : undefined} className={itemClass}>
             <span className="grid size-8 place-items-center rounded-[10px] bg-foreground text-background">

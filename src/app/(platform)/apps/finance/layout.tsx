@@ -7,7 +7,7 @@ export default function FinanceLayout({ children }: { children: React.ReactNode 
   if (!app) notFound();
 
   return (
-    <main className="mx-auto w-full max-w-5xl flex-1 px-gutter py-6">
+    <main data-accent={app.color} className="mx-auto w-full max-w-5xl flex-1 px-gutter py-6">
       <h1 className="sr-only">{app.name}</h1>
       {children}
     </main>

@@ -48,6 +48,7 @@
   --color-app-rose: var(--app-rose);
   --color-app-violet: var(--app-violet);
   --color-app-teal: var(--app-teal);
+  --color-app-fuchsia: var(--app-fuchsia);
   --color-app-slate: var(--app-slate);
 
   /* Layout */
@@ -105,7 +106,19 @@
   --app-rose: oklch(0.58 0.18 10);
   --app-violet: oklch(0.56 0.18 295);
   --app-teal: oklch(0.58 0.1 200);
+  --app-fuchsia: oklch(0.58 0.2 330);
   --app-slate: oklch(0.5 0.03 260);
+
+  /* App accents: buttons, links and highlights inside an app. AA as text and under
+     white text (light) or dark text (dark). */
+  --accent-blue: oklch(0.5 0.17 255);
+  --accent-green: oklch(0.5 0.14 155);
+  --accent-amber: oklch(0.5 0.15 55);
+  --accent-rose: oklch(0.5 0.18 10);
+  --accent-violet: oklch(0.5 0.18 295);
+  --accent-teal: oklch(0.5 0.1 200);
+  --accent-fuchsia: oklch(0.5 0.2 330);
+  --accent-slate: oklch(0.5 0.03 260);
 
   --shadow-raised: 0 1px 2px oklch(0 0 0 / 6%), 0 1px 3px oklch(0 0 0 / 4%);
   --shadow-overlay: 0 8px 24px oklch(0 0 0 / 12%), 0 2px 6px oklch(0 0 0 / 6%);
@@ -141,10 +154,57 @@
   --app-rose: oklch(0.55 0.17 10);
   --app-violet: oklch(0.53 0.17 295);
   --app-teal: oklch(0.55 0.09 200);
+  --app-fuchsia: oklch(0.55 0.19 330);
   --app-slate: oklch(0.48 0.03 260);
+
+  --accent-blue: oklch(0.78 0.14 255);
+  --accent-green: oklch(0.78 0.14 155);
+  --accent-amber: oklch(0.78 0.14 55);
+  --accent-rose: oklch(0.78 0.14 10);
+  --accent-violet: oklch(0.78 0.14 295);
+  --accent-teal: oklch(0.78 0.1 200);
+  --accent-fuchsia: oklch(0.78 0.14 330);
+  --accent-slate: oklch(0.78 0.03 260);
 
   --shadow-raised: 0 1px 2px oklch(0 0 0 / 40%);
   --shadow-overlay: 0 8px 24px oklch(0 0 0 / 50%), 0 2px 6px oklch(0 0 0 / 30%);
+}
+
+/*
+ * Inside an app (data-accent on its <main>), primary actions, links and focus rings take
+ * the app's accent. Everything else stays shared.
+ */
+[data-accent] {
+  --primary: var(--app-accent);
+  --primary-foreground: oklch(0.99 0 0);
+  --ring: var(--app-accent);
+}
+.dark [data-accent] {
+  --primary-foreground: oklch(0.16 0 0);
+}
+[data-accent="blue"] {
+  --app-accent: var(--accent-blue);
+}
+[data-accent="green"] {
+  --app-accent: var(--accent-green);
+}
+[data-accent="amber"] {
+  --app-accent: var(--accent-amber);
+}
+[data-accent="rose"] {
+  --app-accent: var(--accent-rose);
+}
+[data-accent="violet"] {
+  --app-accent: var(--accent-violet);
+}
+[data-accent="teal"] {
+  --app-accent: var(--accent-teal);
+}
+[data-accent="fuchsia"] {
+  --app-accent: var(--accent-fuchsia);
+}
+[data-accent="slate"] {
+  --app-accent: var(--accent-slate);
 }
 
 @media (min-width: 48rem) {
