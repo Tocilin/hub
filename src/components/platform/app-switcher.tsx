@@ -38,7 +38,12 @@ export function AppSwitcher({ apps }: { apps: readonly SwitcherApp[] }) {
     <nav aria-label="Apps" className="min-w-0 flex-1">
       <ul className="flex [scrollbar-width:none] gap-1 overflow-x-auto overscroll-x-contain px-gutter py-1.5 [&::-webkit-scrollbar]:hidden">
         <li className="shrink-0">
-          <Link href="/" aria-current={pathname === "/" ? "page" : undefined} className={itemClass}>
+          <Link
+            href="/"
+            data-tap-sound
+            aria-current={pathname === "/" ? "page" : undefined}
+            className={itemClass}
+          >
             <span className="grid size-8 place-items-center rounded-[10px] bg-foreground text-background">
               <LayoutGrid aria-hidden="true" className="size-4" strokeWidth={1.75} />
             </span>
@@ -68,6 +73,7 @@ export function AppSwitcher({ apps }: { apps: readonly SwitcherApp[] }) {
               <Link
                 // Registry ids are dynamic; the route guard in each app's layout checks them.
                 href={href as Route}
+                data-tap-sound
                 ref={active ? current : undefined}
                 aria-current={active ? "page" : undefined}
                 className={itemClass}

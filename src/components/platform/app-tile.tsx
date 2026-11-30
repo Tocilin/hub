@@ -44,6 +44,7 @@ export function AppTile({ app }: { app: HubApp }) {
     // appPath only produces routes for active apps, which each own a route folder.
     <Link
       href={appPath(app) as Route}
+      data-tap-sound
       className={cn(
         tileClass,
         "group outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
