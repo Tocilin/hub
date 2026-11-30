@@ -6,6 +6,7 @@ import { playTapSound } from "@/lib/tap-sound";
 import { TapSounds } from "./tap-sounds";
 
 vi.mock("@/lib/tap-sound", () => ({ playTapSound: vi.fn() }));
+vi.mock("@/lib/haptic", () => ({ haptic: vi.fn() }));
 
 describe("TapSounds", () => {
   afterEach(() => vi.mocked(playTapSound).mockClear());
@@ -20,9 +21,9 @@ describe("TapSounds", () => {
         <button type="button">Other</button>
       </>,
     );
-    fireEvent.pointerDown(screen.getByText("Day"), { button: 0 });
+    fireEvent.click(screen.getByText("Day"), { button: 0 });
     expect(playTapSound).toHaveBeenCalledTimes(1);
-    fireEvent.pointerDown(screen.getByText("Other"), { button: 0 });
+    fireEvent.click(screen.getByText("Other"), { button: 0 });
     expect(playTapSound).toHaveBeenCalledTimes(1);
   });
 });

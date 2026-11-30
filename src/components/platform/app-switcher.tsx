@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 
 const itemClass =
-  "flex h-11 shrink-0 items-center gap-2 rounded-xl pr-3 pl-1.5 text-sm font-medium text-foreground/80 outline-none transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=page]:bg-muted aria-[current=page]:text-foreground";
+  "flex h-11 shrink-0 items-center gap-2 rounded-xl pr-3 pl-1.5 text-sm font-medium text-foreground/80 outline-none transition-[color,background-color,transform] duration-fast ease-standard hover:text-foreground active:scale-95 active:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=page]:bg-muted aria-[current=page]:text-foreground";
 
 /**
  * A row of apps for switching on the fly. It scrolls sideways when the apps don't fit,
@@ -60,7 +60,7 @@ export function AppSwitcher({ apps }: { apps: readonly SwitcherApp[] }) {
                 <span
                   data-disabled=""
                   // Only the icon fades: the name keeps a readable (WCAG AA) contrast.
-                  className={`${itemClass} cursor-default text-muted-foreground hover:text-muted-foreground [&>span:first-child]:opacity-35 [&>span:first-child]:grayscale`}
+                  className={`${itemClass} cursor-default text-muted-foreground hover:text-muted-foreground active:scale-100 active:bg-transparent [&>span:first-child]:opacity-35 [&>span:first-child]:grayscale`}
                 >
                   {app.icon}
                   {app.name}
