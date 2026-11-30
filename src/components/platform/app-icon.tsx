@@ -15,7 +15,7 @@ const colorClass: Record<AppColor, string> = {
 
 const sizeClass = {
   sm: "size-8 rounded-[10px] [&_svg]:size-4",
-  lg: "size-16 rounded-[22%] [&_svg]:size-8 md:size-[4.5rem] lg:size-20 lg:[&_svg]:size-9",
+  lg: "size-16 rounded-[22%] [&_svg]:size-8",
 };
 
 /** An app's identity mark: its icon on its color. Decorative — always pair it with the app name. */

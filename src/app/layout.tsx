@@ -25,7 +25,12 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     // next-themes sets the theme class before hydration, so the mismatch is expected.
     <html lang="en" className={geistSans.variable} suppressHydrationWarning>
       <body>
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          {/* HUB is a phone app: on wider screens it stays phone-width, centred. */}
+          <div className="relative mx-auto min-h-dvh w-full max-w-md bg-background md:border-x md:shadow-overlay">
+            {children}
+          </div>
+        </ThemeProvider>
       </body>
     </html>
   );

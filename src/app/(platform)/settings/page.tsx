@@ -21,7 +21,7 @@ function SettingsSection({
   return (
     <section
       aria-labelledby={headingId}
-      className="flex flex-col gap-4 rounded-2xl border bg-card p-5 shadow-raised sm:flex-row sm:items-center sm:justify-between"
+      className="flex flex-col gap-4 rounded-2xl border bg-card p-5 shadow-raised"
     >
       <div className="space-y-1">
         <h2 id={headingId} className="font-semibold tracking-tight">

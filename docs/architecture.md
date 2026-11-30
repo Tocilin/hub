@@ -59,7 +59,7 @@ hub/
 │   ├── proxy.ts                     # session refresh + redirect only
 │   ├── components/
 │   │   ├── ui/                      # shadcn-generated primitives
-│   │   └── platform/                # AppTile, AppGrid, PageHeader, AppShell, ThemeControl, states
+│   │   └── platform/                # WidgetCard, AppSwitcher, PageHeader, AppShell, ThemeControl, states
 │   ├── platform/
 │   │   ├── auth/                    # require-user, is-approved, sign-out
 │   │   ├── supabase/                # server, browser and proxy clients

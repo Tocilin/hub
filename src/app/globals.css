@@ -207,18 +207,6 @@
   --app-accent: var(--accent-slate);
 }
 
-@media (min-width: 48rem) {
-  :root {
-    --gutter: 2rem;
-  }
-}
-
-@media (min-width: 80rem) {
-  :root {
-    --gutter: 3rem;
-  }
-}
-
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -230,7 +218,8 @@
   }
 
   body {
-    @apply bg-background text-foreground;
+    /* Around the phone-width frame on wider screens. */
+    @apply bg-background text-foreground md:bg-muted;
   }
 
   button:not(:disabled),

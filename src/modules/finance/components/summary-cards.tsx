@@ -47,7 +47,7 @@ export function SummaryCards({ summary }: { summary: MonthlySummary }) {
           Synced from Monarch <LocalDateTime value={summary.syncedAt} />
         </p>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4">
         <AmountCard
           label="Earned"
           amount={summary.income}

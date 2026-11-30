@@ -46,11 +46,13 @@ test.describe("HUB home", () => {
     expect(settings!.width).toBeGreaterThanOrEqual(44);
     expect(settings!.height).toBeGreaterThanOrEqual(44);
 
-    const columns = await page
-      .getByRole("list", { name: "Apps" })
-      .evaluate((list) => getComputedStyle(list).gridTemplateColumns.split(" ").length);
-    const width = page.viewportSize()!.width;
-    expect(columns).toBe(width < 640 ? 3 : width < 1024 ? 4 : width < 1280 ? 5 : 6);
+    // A phone app: two columns of widgets, and never wider than a phone.
+    const list = page.getByRole("list", { name: "Apps" });
+    const columns = await list.evaluate(
+      (element) => getComputedStyle(element).gridTemplateColumns.split(" ").length,
+    );
+    expect(columns).toBe(2);
+    expect((await list.boundingBox())!.width).toBeLessThanOrEqual(448);
   });
 
   test("is accessible", async ({ page }) => {
