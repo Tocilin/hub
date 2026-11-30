@@ -11,6 +11,8 @@ export const metadata: Metadata = {
   title: "HUB",
   description: "Private personal app launcher.",
   robots: { index: false, follow: false },
+  // Opened from the home screen, iPhone and iPad show HUB as its own app.
+  appleWebApp: { capable: true, title: "HUB", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {
