@@ -7,7 +7,8 @@ import { expectAccessible } from "./support/fixtures";
 test.describe("HUB home", () => {
   test("renders every launcher app from the registry, in order", async ({ page }) => {
     await page.goto("/");
-    const tiles = page.getByRole("list", { name: "Apps" }).getByRole("listitem");
+    // Only the app cards: widgets may have lists of their own.
+    const tiles = page.getByRole("list", { name: "Apps" }).locator(":scope > li");
     await expect(tiles).toHaveText(getLauncherApps().map((app) => new RegExp(app.name)));
   });
 

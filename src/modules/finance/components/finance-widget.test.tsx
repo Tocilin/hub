@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { FinanceWidget } from "./finance-widget";
@@ -41,5 +41,30 @@ describe("FinanceWidget", () => {
     render(<FinanceWidget summary={summary} portfolio={null} />);
     expect(screen.getByText("$4,322")).toBeInTheDocument();
     expect(screen.queryByText("Portfolio")).not.toBeInTheDocument();
+  });
+
+  it("turns the page on a sideways swipe, and the swipe doesn't open the app", () => {
+    const { container } = render(
+      <a href="/apps/finance">
+        <FinanceWidget summary={summary} portfolio={portfolio} />
+      </a>,
+    );
+    const stack = container.querySelector("a > div")!;
+    const track = stack.querySelector<HTMLElement>("[style]")!;
+    expect(track.style.transform).toContain("0 *");
+
+    fireEvent.pointerDown(stack, { clientX: 200, clientY: 10 });
+    fireEvent.pointerUp(stack, { clientX: 100, clientY: 15 });
+    expect(track.style.transform).toContain("-1 *");
+
+    const click = new MouseEvent("click", { bubbles: true, cancelable: true });
+    stack.dispatchEvent(click);
+    expect(click.defaultPrevented).toBe(true);
+
+    fireEvent.pointerDown(stack, { clientX: 100, clientY: 10 });
+    fireEvent.pointerUp(stack, { clientX: 104, clientY: 10 });
+    const tap = new MouseEvent("click", { bubbles: true, cancelable: true });
+    stack.dispatchEvent(tap);
+    expect(tap.defaultPrevented).toBe(false);
   });
 });

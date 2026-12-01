@@ -92,6 +92,13 @@ export function FinanceWidget({
   return <Stack summary={summary} portfolio={portfolio} />;
 }
 
+/** How far a finger or mouse must travel sideways to turn the page. */
+const SWIPE_PX = 40;
+
+/**
+ * Swiped with pointer events, not a scrolling box: the widget is a link, and a scrolling
+ * box inside it would need its own keyboard focus. A swipe never opens the app.
+ */
 function Stack({
   summary,
   portfolio,
@@ -99,29 +106,49 @@ function Stack({
   summary: MonthlySummary | null | undefined;
   portfolio: Portfolio;
 }) {
-  const scroller = useRef<HTMLDivElement>(null);
   const [page, setPage] = useState(0);
+  const start = useRef<{ x: number; y: number } | null>(null);
+  const swiped = useRef(false);
 
-  const onScroll = () => {
-    const element = scroller.current;
-    const [first, second] = element ? Array.from(element.children) : [];
-    if (!element || !(first instanceof HTMLElement) || !(second instanceof HTMLElement)) return;
-    const step = second.offsetLeft - first.offsetLeft;
-    if (step > 0) setPage(Math.round(element.scrollLeft / step));
+  const onPointerDown = (event: React.PointerEvent) => {
+    start.current = { x: event.clientX, y: event.clientY };
+    swiped.current = false;
+  };
+  const onPointerUp = (event: React.PointerEvent) => {
+    if (!start.current) return;
+    const dx = event.clientX - start.current.x;
+    const dy = event.clientY - start.current.y;
+    start.current = null;
+    if (Math.abs(dx) < SWIPE_PX || Math.abs(dx) < Math.abs(dy)) return;
+    swiped.current = true;
+    setPage((current) => Math.min(PAGES - 1, Math.max(0, current + (dx < 0 ? 1 : -1))));
+  };
+  const onClickCapture = (event: React.MouseEvent) => {
+    if (!swiped.current) return;
+    swiped.current = false;
+    event.preventDefault();
+    event.stopPropagation();
   };
 
   return (
-    <div className="mt-auto flex flex-col gap-3">
-      <div
-        ref={scroller}
-        onScroll={onScroll}
-        className="-mx-4 flex snap-x snap-mandatory [scrollbar-width:none] gap-8 overflow-x-auto overscroll-x-contain px-4 [&::-webkit-scrollbar]:hidden"
-      >
-        <div className="flex w-full shrink-0 snap-center flex-col justify-end">
-          <MonthPage summary={summary} />
-        </div>
-        <div className="w-full shrink-0 snap-center">
-          <PortfolioPage portfolio={portfolio} />
+    <div
+      className="mt-auto flex touch-pan-y flex-col gap-3 select-none"
+      onPointerDown={onPointerDown}
+      onPointerUp={onPointerUp}
+      onPointerCancel={() => (start.current = null)}
+      onClickCapture={onClickCapture}
+    >
+      <div className="-mx-4 overflow-hidden px-4">
+        <div
+          className="flex gap-8 transition-transform duration-300 ease-standard motion-reduce:transition-none"
+          style={{ transform: `translateX(calc(${-page} * (100% + 2rem)))` }}
+        >
+          <div className="flex w-full shrink-0 flex-col justify-end">
+            <MonthPage summary={summary} />
+          </div>
+          <div className="w-full shrink-0">
+            <PortfolioPage portfolio={portfolio} />
+          </div>
         </div>
       </div>
       <div aria-hidden="true" className="flex justify-center gap-1.5">

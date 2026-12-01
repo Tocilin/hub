@@ -43,6 +43,8 @@ export function WidgetCard({ app, children }: { app: HubApp; children?: React.Re
       href={appPath(app) as Route}
       data-tap-sound
       data-accent={app.color}
+      // Widgets can be swiped (Finance); dragging the link itself would cancel the swipe.
+      draggable={false}
       className={cn(
         cardClass,
         "outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
