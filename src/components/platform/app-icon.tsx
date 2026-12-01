@@ -2,7 +2,7 @@ import type { AppColor, HubApp } from "@/platform/registry";
 import { cn } from "@/lib/utils";
 
 // Literal class names so Tailwind can detect them.
-const colorClass: Record<AppColor, string> = {
+export const appColorClass: Record<AppColor, string> = {
   blue: "bg-app-blue",
   green: "bg-app-green",
   amber: "bg-app-amber",
@@ -33,7 +33,7 @@ export function AppIcon({
     <span
       className={cn(
         "grid shrink-0 place-items-center text-white shadow-raised",
-        colorClass[app.color],
+        appColorClass[app.color],
         sizeClass[size],
         className,
       )}

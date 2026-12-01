@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { DayWidget } from "@/modules/day/components/day-widget";
 import { FinanceWidget } from "@/modules/finance/components/finance-widget";
 import { getLatestMonthlySummary } from "@/modules/finance/data/monthly-summary";
+import { getPortfolio } from "@/modules/finance/data/portfolio";
 import { FitnessWidget } from "@/modules/fitness/components/fitness-widget";
 import { HouseWidget } from "@/modules/house/components/house-widget";
 import { getHousePlan } from "@/modules/house/data/plan";
@@ -28,13 +29,14 @@ async function settle<T>(load: Promise<T>): Promise<T | undefined> {
 }
 
 export default async function HomePage() {
-  const [summary, housePlan] = await Promise.all([
+  const [summary, portfolio, housePlan] = await Promise.all([
     settle(getLatestMonthlySummary()),
+    settle(getPortfolio()),
     settle(getHousePlan()),
   ]);
 
   const widgets: Record<string, React.ReactNode> = {
-    finance: <FinanceWidget summary={summary} />,
+    finance: <FinanceWidget summary={summary} portfolio={portfolio} />,
     house: <HouseWidget plan={housePlan ?? null} />,
     day: <DayWidget />,
     fitness: <FitnessWidget />,

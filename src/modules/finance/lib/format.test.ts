@@ -13,3 +13,11 @@ describe("finance formatting", () => {
     expect(formatMonth("2026-01-01")).toBe("January 2026");
   });
 });
+
+describe("whole money and days", () => {
+  it("drops cents and names the day without shifting it", async () => {
+    const { formatDay, formatWholeMoney } = await import("./format");
+    expect(formatWholeMoney(12345.4, "USD")).toBe("$12,345");
+    expect(formatDay("2026-12-01")).toBe("Dec 1, 2026");
+  });
+});

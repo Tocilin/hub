@@ -73,6 +73,25 @@ export async function seedFinanceMonth(
   if (!response.ok) throw new Error(`Could not seed Finance: ${response.status}`);
 }
 
+/** Writes one portfolio snapshot for the user, as scripts/portfolio-set.mjs does. */
+export async function seedPortfolio(email: string, snapshot: object): Promise<void> {
+  const secretKey = process.env.E2E_SUPABASE_SECRET_KEY!;
+  const response = await fetch(
+    `${local("E2E_SUPABASE_URL")}/rest/v1/finance_portfolio?on_conflict=user_id,as_of`,
+    {
+      method: "POST",
+      headers: {
+        apikey: secretKey,
+        Authorization: `Bearer ${secretKey}`,
+        "Content-Type": "application/json",
+        Prefer: "resolution=merge-duplicates,return=minimal",
+      },
+      body: JSON.stringify({ user_id: await userId(email), currency: "USD", ...snapshot }),
+    },
+  );
+  if (!response.ok) throw new Error(`Could not seed the portfolio: ${response.status}`);
+}
+
 /** Deletes the user's House savings, so tests start from the defaults. */
 export async function resetHouse(email: string): Promise<void> {
   const secretKey = process.env.E2E_SUPABASE_SECRET_KEY!;

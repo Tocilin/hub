@@ -14,6 +14,19 @@ pnpm finance:sync --month 2026-11 --income 12829.03 --expenses 22095.70
 - Writing the same month again updates it.
 - The app only reads; signed-in users can't write to the table (RLS select-only policy).
 
+## Portfolio
+
+What everything is worth (real estate, 401(k), stocks, cash), written down by hand on the 1st of each month. The amounts live only in the `finance_portfolio` table, never in the code: the repository is public. To record a month, run (or ask Claude to run):
+
+```bash
+pnpm portfolio:set --as-of 2026-12-01 --change=-1000 --change-percent=-0.5 \
+  --holding "Real estate=300000:amber" --holding "Cash=10000:teal"
+```
+
+- Each `--holding` is `Name=amount:color`, largest first; colors are the app colors.
+- `--change` and `--change-percent` are last month's change of the total, as written down; leave both out to show no trend.
+- The app shows the newest snapshot: in Finance as a card, on the home widget as its second page.
+
 ## Settings
 
 The script reads `SUPABASE_URL`, `SUPABASE_SECRET_KEY` and `HUB_APPROVED_EMAIL` from environment variables first, then from `.env.sync.local`.
@@ -32,6 +45,7 @@ The secret key bypasses RLS: keep it only in these two places, never in git or V
 ## Structure
 
 - `data/monthly-summary.ts`: reads the latest month (server only, behind `requireUser()`).
+- `data/portfolio.ts`: reads the newest portfolio snapshot (same).
 - `components/`: `SummaryCards` (Earned / Spent) and `LocalDateTime`.
 - `lib/format.ts`: money and month formatting.
 - Route: `src/app/(platform)/apps/finance/`.

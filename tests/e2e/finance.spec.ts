@@ -14,6 +14,11 @@ test.describe("Finance", () => {
     await expect(page.getByText("$22,095.70")).toBeVisible();
     await expect(page.getByText("Synced from Monarch")).toBeVisible();
 
+    const portfolio = page.getByRole("region", { name: "Portfolio" });
+    await expect(portfolio.getByText("Total")).toBeVisible();
+    await expect(portfolio.getByText("$500,000")).toBeVisible();
+    await expect(portfolio.getByRole("listitem")).toHaveCount(3);
+
     await expectAccessible(page);
   });
 

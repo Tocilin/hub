@@ -27,7 +27,7 @@ function AmountCard({
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <p className="text-3xl font-semibold tracking-tight tabular-nums">
+        <p className="text-xl font-semibold tracking-tight tabular-nums min-[400px]:text-2xl">
           {formatMoney(amount, currency)}
         </p>
       </CardContent>
@@ -47,7 +47,7 @@ export function SummaryCards({ summary }: { summary: MonthlySummary }) {
           Synced from Monarch <LocalDateTime value={summary.syncedAt} />
         </p>
       </div>
-      <div className="grid gap-4">
+      <div className="grid grid-cols-2 gap-3">
         <AmountCard
           label="Earned"
           amount={summary.income}
