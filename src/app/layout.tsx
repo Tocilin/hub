@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist } from "next/font/google";
+import { Inter_Tight } from "next/font/google";
 
 import { ThemeProvider } from "@/components/platform/theme-provider";
 import { BRAND_COLORS } from "@/platform/brand";
@@ -7,7 +7,7 @@ import { startupImages } from "@/platform/pwa/startup-images";
 
 import "./globals.css";
 
-const geistSans = Geist({ subsets: ["latin"], variable: "--font-geist-sans" });
+const interTight = Inter_Tight({ subsets: ["latin", "cyrillic"], variable: "--font-inter-tight" });
 
 export const metadata: Metadata = {
   title: "HUB",
@@ -33,7 +33,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     // next-themes sets the theme class before hydration, so the mismatch is expected.
-    <html lang="en" className={geistSans.variable} suppressHydrationWarning>
+    <html lang="en" className={interTight.variable} suppressHydrationWarning>
       <body>
         <ThemeProvider>
           {/* HUB is a phone app: on wider screens it stays phone-width, centred. */}

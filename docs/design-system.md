@@ -42,7 +42,7 @@ All tokens are CSS variables defined in `:root` (light) and `.dark`, and exposed
 
 ### Typography
 
-- Family: **Geist** (`font-sans`) via `next/font`, self-hosted with no layout shift.
+- Family: **Inter Tight** (`font-sans`; Latin and Cyrillic) via `next/font`, self-hosted with no layout shift.
 - Scale: Tailwind defaults. Common choices:
   - Page title `text-2xl font-semibold tracking-tight`
   - Section title `text-lg font-semibold tracking-tight`
