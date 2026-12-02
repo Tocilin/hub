@@ -87,7 +87,7 @@
 
 :root {
   /* The one radius everything is scaled from. 0 makes every corner sharp. */
-  --radius: 0.75rem;
+  --radius: 0rem;
   /* Pills and circles. 9999px keeps them round; 0 makes them square too. */
   --pill: 9999px;
   --gutter: 1rem;
