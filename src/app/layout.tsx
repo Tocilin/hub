@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist } from "next/font/google";
 
 import { ThemeProvider } from "@/components/platform/theme-provider";
+import { BRAND_COLORS } from "@/platform/brand";
 import { startupImages } from "@/platform/pwa/startup-images";
 
 import "./globals.css";
@@ -24,8 +25,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fbfbfb" },
-    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
+    { media: "(prefers-color-scheme: light)", color: BRAND_COLORS.light.background },
+    { media: "(prefers-color-scheme: dark)", color: BRAND_COLORS.dark.background },
   ],
 };
 

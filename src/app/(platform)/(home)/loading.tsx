@@ -6,7 +6,7 @@ export default function HomeLoading() {
     <div className="flex min-h-dvh flex-col px-gutter">
       <div className="flex h-16 items-center justify-between">
         <p className="text-lg font-semibold tracking-tight">HUB</p>
-        <Skeleton className="size-11 rounded-full" />
+        <Skeleton className="size-11 rounded-pill" />
       </div>
       <div role="status" aria-label="Loading" className="grid grid-cols-2 gap-3 pt-2">
         <Skeleton className="col-span-2 h-36 rounded-3xl" />

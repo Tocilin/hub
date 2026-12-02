@@ -24,10 +24,10 @@ export function HouseWidget({ plan }: { plan: HousePlan | null }) {
         aria-valuenow={percent}
         aria-valuemin={0}
         aria-valuemax={100}
-        className="h-2.5 overflow-hidden rounded-full bg-primary/15"
+        className="h-2.5 overflow-hidden rounded-pill bg-primary/15"
       >
         <div
-          className="h-full origin-left rounded-full bg-primary"
+          className="h-full origin-left rounded-pill bg-primary"
           style={{ transform: `scaleX(${share})` }}
         />
       </div>

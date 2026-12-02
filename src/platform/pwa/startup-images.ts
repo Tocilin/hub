@@ -1,3 +1,5 @@
+import { BRAND_COLORS } from "@/platform/brand";
+
 /**
  * Launch screens for HUB opened from the home screen. iPhone and iPad show a blank white
  * screen until the first page arrives unless the page lists a launch image whose media
@@ -30,10 +32,7 @@ export const SPLASH_SCREENS = [
   { width: 744, height: 1133, ratio: 2 },
 ] as const;
 
-export const SPLASH_THEMES = {
-  light: { background: "#fbfbfb", foreground: "#1c1c1e" },
-  dark: { background: "#0a0a0a", foreground: "#fafafa" },
-} as const;
+export const SPLASH_THEMES = BRAND_COLORS;
 
 export type SplashTheme = keyof typeof SPLASH_THEMES;
 

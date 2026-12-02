@@ -16,7 +16,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
     <main className="grid min-h-dvh place-items-center px-gutter py-12">
       <div className="w-full max-w-sm space-y-8">
         <div className="space-y-2 text-center">
-          <p className="text-sm font-semibold tracking-[0.2em] text-muted-foreground">HUB</p>
+          <p className="text-sm font-semibold tracking-brand text-muted-foreground">HUB</p>
           <h1 className="text-2xl font-semibold tracking-tight">Sign in</h1>
         </div>
         <div className="rounded-2xl border bg-card p-6 shadow-raised">

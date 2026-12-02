@@ -14,8 +14,8 @@ export const appColorClass: Record<AppColor, string> = {
 };
 
 const sizeClass = {
-  sm: "size-8 rounded-[10px] [&_svg]:size-4",
-  lg: "size-16 rounded-[22%] [&_svg]:size-8",
+  sm: "size-8 rounded-md [&_svg]:size-4",
+  lg: "size-16 rounded-xl [&_svg]:size-8",
 };
 
 /** An app's identity mark: its icon on its color. Decorative — always pair it with the app name. */
@@ -32,7 +32,7 @@ export function AppIcon({
   return (
     <span
       className={cn(
-        "grid shrink-0 place-items-center text-white shadow-raised",
+        "grid shrink-0 place-items-center text-app-foreground shadow-raised",
         appColorClass[app.color],
         sizeClass[size],
         className,

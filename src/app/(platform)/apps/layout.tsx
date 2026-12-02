@@ -18,7 +18,7 @@ export default function AppsLayout({ children }: { children: React.ReactNode }) 
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-10 flex h-14 items-center border-b bg-background/85 backdrop-blur-md">
+      <header className="sticky top-0 z-10 flex h-header items-center border-b bg-background/85 backdrop-blur-md">
         <AppSwitcher apps={apps} />
       </header>
       {children}

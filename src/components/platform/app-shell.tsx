@@ -23,7 +23,7 @@ export function AppShell({ title, identity, nav, actions, children, className }:
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="sticky top-0 z-10 border-b bg-background/85 backdrop-blur-md">
-        <div className="mx-auto flex h-14 max-w-5xl items-center gap-2 px-gutter">
+        <div className="mx-auto flex h-header max-w-5xl items-center gap-2 px-gutter">
           <Link
             href="/"
             className="-ml-2 flex h-11 items-center gap-0.5 rounded-lg pr-2 pl-1 text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"

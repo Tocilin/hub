@@ -6,6 +6,12 @@ Consistency in HUB comes from **shared tokens and primitives**, not identical pa
 - Primitives (shadcn/ui + Radix): [`src/components/ui/`](../src/components/ui/)
 - Platform components: [`src/components/platform/`](../src/components/platform/)
 
+## The golden rule
+
+**Everything is built from the system; nothing is set by hand.** Components use tokens only: no `rounded-[10px]`, `min-[400px]:`, `text-red-600`, `bg-white` or other hand-set values. If a value is missing, add a token to `globals.css` (and to this page), then use it. ESLint enforces this (`no-restricted-syntax` in `eslint.config.mjs`) everywhere in `src/` except the generated primitives in `src/components/ui/`, which build on the same tokens.
+
+Values that depend on data (a progress bar's width, a chart segment's share) are not style and may be set inline. Places CSS can't reach (generated images, the manifest, the browser theme color) take colors and the mark's shape from `src/platform/brand.ts`, which mirrors the tokens.
+
 ## Principles
 
 1. **Calm.** Neutral surfaces, restrained color, generous whitespace. Color comes mostly from app identity.
@@ -19,19 +25,20 @@ All tokens are CSS variables defined in `:root` (light) and `.dark`, and exposed
 
 ### Color
 
-| Role              | Utility                                                    | Use                                                         |
-| ----------------- | ---------------------------------------------------------- | ----------------------------------------------------------- |
-| Page background   | `bg-background` / `text-foreground`                        | The canvas                                                  |
-| Surface           | `bg-card` / `text-card-foreground`                         | Cards, tiles, panels                                        |
-| Elevated surface  | `bg-popover` / `text-popover-foreground`                   | Menus, dialogs, popovers (add `shadow-overlay`)             |
-| Subtle fill       | `bg-muted`                                                 | Tracks, wells, placeholder icons                            |
-| Secondary text    | `text-muted-foreground`                                    | Descriptions, metadata (≥ 4.5:1 on background and muted)    |
-| Borders           | `border-border`, `border-input`                            | Dividers / form controls                                    |
-| Focus             | `ring-ring`                                                | Focus rings (applied by primitives)                         |
-| Interactive       | `bg-primary` / `text-primary-foreground`                   | Primary actions                                             |
-| Quiet interactive | `bg-secondary`, `bg-accent`                                | Secondary actions, hover fills                              |
-| Status            | `text-success`, `text-warning`, `text-destructive`         | Status text and icons. Use `bg-*/10` for tinted backgrounds |
-| App identity      | `bg-app-{blue,green,amber,rose,violet,teal,fuchsia,slate}` | App tile icons only. White icons on these meet ≥ 3:1        |
+| Role              | Utility                                                    | Use                                                                                  |
+| ----------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Page background   | `bg-background` / `text-foreground`                        | The canvas                                                                           |
+| Surface           | `bg-card` / `text-card-foreground`                         | Cards, tiles, panels                                                                 |
+| Elevated surface  | `bg-popover` / `text-popover-foreground`                   | Menus, dialogs, popovers (add `shadow-overlay`)                                      |
+| Subtle fill       | `bg-muted`                                                 | Tracks, wells, placeholder icons                                                     |
+| Secondary text    | `text-muted-foreground`                                    | Descriptions, metadata (≥ 4.5:1 on background and muted)                             |
+| Borders           | `border-border`, `border-input`                            | Dividers / form controls                                                             |
+| Focus             | `ring-ring`                                                | Focus rings (applied by primitives)                                                  |
+| Interactive       | `bg-primary` / `text-primary-foreground`                   | Primary actions                                                                      |
+| Quiet interactive | `bg-secondary`, `bg-accent`                                | Secondary actions, hover fills                                                       |
+| Status            | `text-success`, `text-warning`, `text-destructive`         | Status text and icons, e.g. up and down trends. Use `bg-*/10` for tinted backgrounds |
+| App identity      | `bg-app-{blue,green,amber,rose,violet,teal,fuchsia,slate}` | App icons and data series (Finance portfolio)                                        |
+| On app identity   | `text-app-foreground`                                      | Icons and text on an app color (≥ 3:1)                                               |
 
 ### Typography
 
@@ -41,20 +48,41 @@ All tokens are CSS variables defined in `:root` (light) and `.dark`, and exposed
   - Section title `text-lg font-semibold tracking-tight`
   - Body `text-base`, secondary text `text-sm text-muted-foreground`
 - Use `text-balance` on headings and `text-pretty` on paragraphs.
+- The HUB wordmark uses `tracking-brand`.
 
 ### Spacing & layout
 
 - Spacing: Tailwind's 4 px scale.
 - **Page gutter:** `px-gutter`, which is 16 px on phones, 32 px from 768 px and 48 px from 1280 px. Use it for page-level horizontal padding so every screen aligns.
 - Content width: `mx-auto max-w-5xl` for platform pages. Apps may choose their own.
+- **Header:** `h-header` (56 px) for the sticky header; `h-below-header` is the screen's height under it.
+- **Breakpoints:** Tailwind's, plus `xs` (400 px) for larger phones.
 
 ### Radius, elevation, motion
 
-| Token               | Utilities                                                           | Notes                                                            |
-| ------------------- | ------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| Radius (base 12 px) | `rounded-sm` … `rounded-4xl`                                        | Scaled from `--radius`. Tiles use `rounded-2xl` or `rounded-3xl` |
-| Elevation           | `shadow-raised`, `shadow-overlay`                                   | Raised = resting surfaces; overlay = floating UI                 |
-| Motion              | `duration-fast` (120 ms), `duration-base` (200 ms), `ease-standard` | Animate opacity and transform only                               |
+| Token               | Utilities                                                           | Notes                                                  |
+| ------------------- | ------------------------------------------------------------------- | ------------------------------------------------------ |
+| Radius (base 12 px) | `rounded-sm` … `rounded-4xl`                                        | All scaled from `--radius` (see below)                 |
+| Pill                | `rounded-pill`                                                      | Circles and pills, from `--pill`. Never `rounded-full` |
+| Elevation           | `shadow-raised`, `shadow-overlay`                                   | Raised = resting surfaces; overlay = floating UI       |
+| Motion              | `duration-fast` (120 ms), `duration-base` (200 ms), `ease-standard` | Animate opacity and transform only                     |
+
+### Corner radius
+
+One value, `--radius` (12 px), sets every corner; each size is a multiple of it, so the proportions hold whatever the base:
+
+| Utility        | Size         | Used for                                   |
+| -------------- | ------------ | ------------------------------------------ |
+| `rounded-sm`   | 0.6 × radius | Small details                              |
+| `rounded-md`   | 0.8 × radius | Buttons, inputs, small app icons, HUB mark |
+| `rounded-lg`   | 1 × radius   | Base                                       |
+| `rounded-xl`   | 1.4 × radius | Cards, large app icons                     |
+| `rounded-2xl`  | 1.8 × radius | Sign-in panel                              |
+| `rounded-3xl`  | 2.2 × radius | Home widgets                               |
+| `rounded-4xl`  | 2.6 × radius | Spare                                      |
+| `rounded-pill` | `--pill`     | Dots, bars, badges, round buttons          |
+
+To restyle: `--radius: 0` makes every corner sharp while pills stay round; also set `--pill: 0` to square them too.
 
 All animation and transition durations collapse under `prefers-reduced-motion: reduce`, so don't build features that depend on motion.
 

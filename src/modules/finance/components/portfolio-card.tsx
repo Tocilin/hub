@@ -21,7 +21,7 @@ function Trend({
     <span
       className={cn(
         "flex items-center gap-1 text-sm font-medium tabular-nums",
-        down ? "text-red-600 dark:text-red-400" : "text-emerald-700 dark:text-emerald-400",
+        down ? "text-destructive" : "text-success",
       )}
     >
       <Icon aria-hidden="true" className="size-4" />
@@ -64,7 +64,7 @@ export function PortfolioCard({ portfolio }: { portfolio: Portfolio }) {
           </p>
         </div>
 
-        <div aria-hidden="true" className="flex h-3 gap-0.5 overflow-hidden rounded-full">
+        <div aria-hidden="true" className="flex h-3 gap-0.5 overflow-hidden rounded-pill">
           {portfolio.holdings.map((holding) => (
             <span
               key={holding.name}
@@ -82,7 +82,7 @@ export function PortfolioCard({ portfolio }: { portfolio: Portfolio }) {
             <li key={holding.name} className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0">
               <span
                 aria-hidden="true"
-                className={cn("size-2.5 shrink-0 rounded-full", appColorClass[holding.color])}
+                className={cn("size-2.5 shrink-0 rounded-pill", appColorClass[holding.color])}
               />
               <span className="min-w-0 flex-1 font-medium">{holding.name}</span>
               <span className="tabular-nums">

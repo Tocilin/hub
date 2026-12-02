@@ -120,7 +120,7 @@ export function HouseSavings({ initial }: { initial: HousePlan }) {
             style={FILL_INSETS}
             className={cn(
               // Covers the house, so a drag anywhere on it moves the level.
-              "absolute inset-x-[10%] min-h-0 w-auto cursor-grab active:cursor-grabbing data-vertical:h-auto",
+              "absolute inset-x-1/10 min-h-0 w-auto cursor-grab active:cursor-grabbing data-vertical:h-auto",
               "[&_[data-slot=slider-range]]:bg-transparent [&_[data-slot=slider-track]]:bg-transparent",
               "[&_[data-slot=slider-thumb]]:h-2.5 [&_[data-slot=slider-thumb]]:w-24 [&_[data-slot=slider-thumb]]:border-2 [&_[data-slot=slider-thumb]]:border-background [&_[data-slot=slider-thumb]]:bg-foreground [&_[data-slot=slider-thumb]]:shadow-raised",
             )}

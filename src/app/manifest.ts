@@ -1,5 +1,7 @@
 import type { MetadataRoute } from "next";
 
+import { BRAND_COLORS } from "@/platform/brand";
+
 /** Makes HUB installable: added to a home screen, it opens as its own app, without browser bars. */
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -10,8 +12,8 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: "/",
     display: "standalone",
     orientation: "portrait",
-    background_color: "#0a0a0a",
-    theme_color: "#0a0a0a",
+    background_color: BRAND_COLORS.dark.background,
+    theme_color: BRAND_COLORS.dark.background,
     icons: [
       { src: "/icon.svg", sizes: "any", type: "image/svg+xml" },
       { src: "/apple-icon", sizes: "180x180", type: "image/png" },

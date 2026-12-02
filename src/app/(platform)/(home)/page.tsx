@@ -46,7 +46,7 @@ export default async function HomePage() {
     <div className="flex min-h-dvh flex-col px-gutter">
       <header className="flex h-16 items-center justify-between">
         <p className="text-lg font-semibold tracking-tight">HUB</p>
-        <Button variant="ghost" size="icon-lg" className="size-11 rounded-full" asChild>
+        <Button variant="ghost" size="icon-lg" className="size-11 rounded-pill" asChild>
           <Link href="/settings" aria-label="Settings">
             <Settings aria-hidden="true" className="size-5" />
           </Link>

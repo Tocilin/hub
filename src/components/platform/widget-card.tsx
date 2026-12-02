@@ -48,7 +48,7 @@ export function WidgetCard({ app, children }: { app: HubApp; children?: React.Re
       className={cn(
         cardClass,
         "outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-        "duration-fast transition-transform ease-standard active:scale-[0.98]",
+        "duration-fast transition-transform ease-standard active:scale-98",
       )}
     >
       {header}

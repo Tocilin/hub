@@ -27,7 +27,7 @@ function AmountCard({
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <p className="text-xl font-semibold tracking-tight tabular-nums min-[400px]:text-2xl">
+        <p className="text-xl font-semibold tracking-tight tabular-nums xs:text-2xl">
           {formatMoney(amount, currency)}
         </p>
       </CardContent>

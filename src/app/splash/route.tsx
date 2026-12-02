@@ -1,9 +1,8 @@
 import { ImageResponse } from "next/og";
 import type { NextRequest } from "next/server";
 
+import { MARK } from "@/platform/brand";
 import { SPLASH_THEMES, type SplashTheme, splashSize } from "@/platform/pwa/startup-images";
-
-const tileOpacity = [1, 0.7, 0.7, 0.45];
 
 /** A launch screen: the HUB mark on the app background. Only known screen sizes. */
 export function GET(request: NextRequest) {
@@ -18,7 +17,7 @@ export function GET(request: NextRequest) {
   // The mark is the same size in points on every screen: 64pt across.
   const scale = size.width >= 1500 ? 2 : 3;
   const tile = 28 * scale;
-  const gap = 8 * scale;
+  const gap = Math.round(tile * MARK.gap);
 
   return new ImageResponse(
     <div
@@ -32,13 +31,13 @@ export function GET(request: NextRequest) {
       }}
     >
       <div style={{ display: "flex", flexWrap: "wrap", width: tile * 2 + gap, gap }}>
-        {tileOpacity.map((opacity, index) => (
+        {MARK.tileOpacity.map((opacity, index) => (
           <div
             key={index}
             style={{
               width: tile,
               height: tile,
-              borderRadius: 9 * scale,
+              borderRadius: tile * MARK.tileRadius,
               background: colors.foreground,
               opacity,
             }}

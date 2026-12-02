@@ -42,7 +42,7 @@ function PortfolioPage({ portfolio }: { portfolio: Portfolio }) {
       <p className="text-xl font-semibold tracking-tight tabular-nums">
         {formatWholeMoney(totalOf(portfolio), portfolio.currency)}
       </p>
-      <div aria-hidden="true" className="flex h-2 gap-0.5 overflow-hidden rounded-full">
+      <div aria-hidden="true" className="flex h-2 gap-0.5 overflow-hidden rounded-pill">
         {portfolio.holdings.map((holding) => (
           <span
             key={holding.name}
@@ -56,7 +56,7 @@ function PortfolioPage({ portfolio }: { portfolio: Portfolio }) {
           <li key={holding.name} className="flex min-w-0 items-center gap-1.5">
             <span
               aria-hidden="true"
-              className={cn("size-2 shrink-0 rounded-full", appColorClass[holding.color])}
+              className={cn("size-2 shrink-0 rounded-pill", appColorClass[holding.color])}
             />
             <span className="truncate">{holding.name}</span>
             <span className="ml-auto tabular-nums">{shares[index]}%</span>
@@ -156,7 +156,7 @@ function Stack({
           <span
             key={index}
             className={cn(
-              "duration-fast size-1.5 rounded-full bg-muted-foreground/30 transition-colors",
+              "duration-fast size-1.5 rounded-pill bg-muted-foreground/30 transition-colors",
               index === page && "bg-foreground",
             )}
           />

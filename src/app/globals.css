@@ -14,6 +14,11 @@
   /* Typography */
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-sans);
+  /* Wide letter spacing for the HUB wordmark. */
+  --tracking-brand: 0.2em;
+
+  /* Breakpoints: Tailwind's, plus xs for the larger phones (400px and up). */
+  --breakpoint-xs: 25rem;
 
   /* Color — surfaces and text */
   --color-background: var(--background);
@@ -50,9 +55,13 @@
   --color-app-teal: var(--app-teal);
   --color-app-fuchsia: var(--app-fuchsia);
   --color-app-slate: var(--app-slate);
+  /* Icons and text on an app color. */
+  --color-app-foreground: var(--app-foreground);
 
   /* Layout */
   --spacing-gutter: var(--gutter);
+  /* The sticky header at the top of apps and Settings. */
+  --spacing-header: 3.5rem;
 
   /* Radius */
   --radius-sm: calc(var(--radius) * 0.6);
@@ -62,6 +71,9 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+  /* Pills and circles: dots, progress bars, badges, round buttons. Separate from the
+     scale so they can stay round when --radius is 0, or follow it when --pill is 0. */
+  --radius-pill: var(--pill);
 
   /* Elevation */
   --shadow-raised: var(--shadow-raised);
@@ -74,7 +86,10 @@
 }
 
 :root {
+  /* The one radius everything is scaled from. 0 makes every corner sharp. */
   --radius: 0.75rem;
+  /* Pills and circles. 9999px keeps them round; 0 makes them square too. */
+  --pill: 9999px;
   --gutter: 1rem;
 
   --background: oklch(0.985 0 0);
@@ -108,6 +123,7 @@
   --app-teal: oklch(0.58 0.1 200);
   --app-fuchsia: oklch(0.58 0.2 330);
   --app-slate: oklch(0.5 0.03 260);
+  --app-foreground: oklch(1 0 0);
 
   /* App accents: buttons, links and highlights inside an app. AA as text and under
      white text (light) or dark text (dark). */
@@ -156,6 +172,7 @@
   --app-teal: oklch(0.55 0.09 200);
   --app-fuchsia: oklch(0.55 0.19 330);
   --app-slate: oklch(0.48 0.03 260);
+  --app-foreground: oklch(1 0 0);
 
   --accent-blue: oklch(0.78 0.14 255);
   --accent-green: oklch(0.78 0.14 155);
@@ -237,4 +254,9 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* The screen's height below the sticky header (and its 1px border). */
+@utility h-below-header {
+  height: calc(100dvh - var(--spacing-header) - 1px);
 }

@@ -46,7 +46,7 @@ export function AppSwitcher({ apps }: { apps: readonly SwitcherApp[] }) {
             aria-current={pathname === "/" ? "page" : undefined}
             className={itemClass}
           >
-            <span className="grid size-8 place-items-center rounded-[10px] bg-foreground text-background">
+            <span className="grid size-8 place-items-center rounded-md bg-foreground text-background">
               <LayoutGrid aria-hidden="true" className="size-4" strokeWidth={1.75} />
             </span>
             HUB
