@@ -1,4 +1,5 @@
 import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 
 import { PortfolioCard } from "./portfolio-card";
@@ -27,5 +28,26 @@ describe("PortfolioCard", () => {
 
     const rows = within(section).getAllByRole("listitem");
     expect(rows.map((row) => row.textContent)).toEqual(["Real estate$500,00098%", "Cash$12,3452%"]);
+  });
+
+  it("switches the chart from the menu and remembers the pick", async () => {
+    const user = userEvent.setup();
+    const { container } = render(<PortfolioCard portfolio={portfolio} />);
+    const kind = () =>
+      container.querySelector("[data-chart-kind]")?.getAttribute("data-chart-kind");
+
+    const picker = screen.getByRole("combobox", { name: "Chart" });
+    expect(picker).toHaveTextContent("Bar");
+    expect(kind()).toBe("bar");
+
+    await user.click(picker);
+    await user.click(await screen.findByRole("option", { name: "Pie" }));
+    expect(kind()).toBe("pie");
+    expect(window.localStorage.getItem("hub.finance.portfolio-chart")).toBe("pie");
+
+    await user.click(screen.getByRole("combobox", { name: "Chart" }));
+    await user.click(await screen.findByRole("option", { name: "Treemap" }));
+    expect(screen.getByRole("combobox", { name: "Chart" })).toHaveTextContent("Treemap");
+    expect(kind()).toBe("treemap");
   });
 });
